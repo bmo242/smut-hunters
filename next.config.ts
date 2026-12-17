@@ -9,7 +9,10 @@ const nextConfig: NextConfig = {
   },
   // The reviews list lives on the home page now; keep old links working.
   async redirects() {
-    return [{ source: "/reviews", destination: "/#reviews", permanent: true }];
+    return [
+      { source: "/reviews", destination: "/#reviews", permanent: true },
+      { source: "/contact", destination: "/about#contact", permanent: true },
+    ];
   },
   cacheComponents: true,
   partialPrefetching: true,

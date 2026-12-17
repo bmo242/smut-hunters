@@ -16,7 +16,7 @@ export default function Footer({ socials }: { socials: SiteSettings["socials"] }
           <Link href="/#reviews" className="hover:text-cream">Reviews</Link>
           <Link href="/our-books" className="hover:text-cream">Our Books</Link>
           <Link href="/about" className="hover:text-cream">About</Link>
-          <Link href="/contact" className="hover:text-cream">Contact</Link>
+          <Link href="/about#contact" className="hover:text-cream">Contact</Link>
         </nav>
         <SocialIcons socials={socials} />
         <p className="text-xs text-champagne/50">

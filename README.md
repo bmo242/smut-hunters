@@ -12,7 +12,7 @@ with a private admin area where they manage everything themselves.
 
 ## How it works
 
-- Visitors see the public site: Home (latest reviews, then every review with genre/trope/spice filters and search), a page per review, Our Books, About, Contact. The old `/reviews` address redirects to the reviews section on the home page.
+- Visitors see the public site: Home (latest reviews, then every review with genre/trope/spice filters and search), a page per review, Our Books, and About (which includes the contact form). The old `/reviews` and `/contact` addresses redirect to those sections.
 - The authors log in at `/login` and manage everything at **`/admin`**:
   - **Reviews**: write, edit, draft/publish, feature on the home page, upload covers
   - **Our Books**: their own novels, with covers, blurbs and buy links
@@ -42,7 +42,7 @@ npm run build                # production build (run before pushing to catch err
 ```
 src/
   app/
-    (site)/               Public pages (Home incl. all reviews, review pages, Our Books, About, Contact, login pages)
+    (site)/               Public pages (Home incl. all reviews, review pages, Our Books, About incl. contact form, login pages)
     admin/                Admin area (protected)
       actions.ts          Every save/delete (Server Actions)
     auth/confirm/         Landing page for links in emails (confirm account, reset password)

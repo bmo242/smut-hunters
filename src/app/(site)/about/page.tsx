@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import ButtonLink from "@/components/ButtonLink";
+import ContactForm from "@/components/ContactForm";
 import PageHeader from "@/components/PageHeader";
+import { SocialIcons } from "@/components/SocialIcons";
 import SpiceRating from "@/components/SpiceRating";
 import TropeTag from "@/components/TropeTag";
 import { getAuthors, getSettings } from "@/lib/data";
@@ -10,7 +12,7 @@ import type { Author } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Meet the two romance addicts behind Smut Hunters, and how we rate the spice.",
+  description: "Meet the two romance addicts behind Smut Hunters, how we rate the spice, and how to get in touch.",
 };
 
 function initials(name: string) {
@@ -192,7 +194,35 @@ export default async function AboutPage() {
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-5">
           <ButtonLink href="/#reviews">Read Our Reviews</ButtonLink>
           <ButtonLink href="/our-books" variant="outline">Discover Our Books</ButtonLink>
-          <ButtonLink href="/contact" variant="outline">Want to Recommend a Book?</ButtonLink>
+          <ButtonLink href="#contact" variant="outline">Want to Recommend a Book?</ButtonLink>
+        </div>
+      </section>
+
+      {/* Contact */}
+      <section id="contact" className="bg-velvet scroll-mt-20 px-5 py-20">
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-10 text-center">
+            <span className="divider mb-3" aria-hidden />
+            <h2 className="font-display text-3xl text-cream md:text-4xl">Get in Touch</h2>
+            <p className="mx-auto mt-3 max-w-xl text-champagne/80">
+              Got a book we need to read? Review requests, collaborations, or just want to scream about a book?
+              We&apos;d love to hear from you.
+            </p>
+          </div>
+          <div className="grid gap-12 rounded-sm border border-champagne/15 bg-ink/60 p-6 sm:p-10 md:grid-cols-[1fr_220px]">
+            <ContactForm email={settings.email} />
+            <aside className="space-y-4 text-champagne/85">
+              <h3 className="font-display text-lg text-cream">Find us</h3>
+              {settings.email && (
+                <p>
+                  <a href={`mailto:${settings.email}`} className="break-all underline decoration-rose underline-offset-4 hover:text-cream">
+                    {settings.email}
+                  </a>
+                </p>
+              )}
+              <SocialIcons socials={settings.socials} />
+            </aside>
+          </div>
         </div>
       </section>
     </>
