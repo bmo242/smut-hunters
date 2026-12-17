@@ -5,8 +5,12 @@ import { Suspense, useMemo, useState } from "react";
 import type { ReviewedBook } from "@/lib/types";
 import { ReviewCardGrid } from "./ReviewCard";
 
-const selectCls =
-  "w-full rounded-sm border border-champagne/30 bg-ink/60 px-3 py-2 text-sm text-cream focus:border-rose focus:outline-none";
+// All four filter fields share one height, padding and text style so they line up.
+const fieldBase =
+  "h-11 w-full rounded-sm border border-champagne/30 bg-ink/60 px-4 text-[15px] leading-none text-cream transition-colors hover:border-champagne/50 focus:border-rose focus:outline-none";
+// Custom chevron so the arrow sits inset from the edge, in the site's champagne colour.
+const selectCls = `${fieldBase} select-chevron cursor-pointer appearance-none pr-11`;
+const searchCls = `${fieldBase} pl-10 placeholder:text-champagne/55`;
 
 type Props = { reviews: ReviewedBook[]; genres: string[]; tropes: string[] };
 type Filters = { genre: string; trope: string; spice: string };
@@ -88,32 +92,48 @@ function Browser({
     <div>
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-[1fr_1fr_1fr_2fr]">
         <label className="sr-only" htmlFor="f-genre">Genre</label>
-        <select id="f-genre" className={selectCls} value={genre} onChange={(e) => onChange?.({ genre: e.target.value })}>
+        <select id="f-genre" className={`${selectCls} ${genre ? "border-rose/70" : ""}`} value={genre} onChange={(e) => onChange?.({ genre: e.target.value })}>
           <option value="">Genre</option>
           {genreOptions.map((g) => <option key={g}>{g}</option>)}
         </select>
 
         <label className="sr-only" htmlFor="f-trope">Trope</label>
-        <select id="f-trope" className={selectCls} value={trope} onChange={(e) => onChange?.({ trope: e.target.value })}>
+        <select id="f-trope" className={`${selectCls} ${trope ? "border-rose/70" : ""}`} value={trope} onChange={(e) => onChange?.({ trope: e.target.value })}>
           <option value="">Trope</option>
           {tropeOptions.map((t) => <option key={t}>{t}</option>)}
         </select>
 
         <label className="sr-only" htmlFor="f-spice">Spice level</label>
-        <select id="f-spice" className={selectCls} value={spice} onChange={(e) => onChange?.({ spice: e.target.value })}>
+        <select id="f-spice" className={`${selectCls} col-span-2 md:col-span-1 ${spice ? "border-rose/70" : ""}`} value={spice} onChange={(e) => onChange?.({ spice: e.target.value })}>
           <option value="">Spice Level</option>
           {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}+ flames</option>)}
         </select>
 
         <label className="sr-only" htmlFor="f-search">Search reviews</label>
-        <input
-          id="f-search"
-          type="search"
-          placeholder="Search reviews…"
-          className={`${selectCls} col-span-2 md:col-span-1`}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        <div className="relative order-first col-span-2 md:order-none md:col-span-1">
+          <svg
+            aria-hidden
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-champagne/60"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            id="f-search"
+            type="search"
+            placeholder="Search reviews…"
+            className={searchCls}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
       </div>
 
       <div className="mb-8 flex min-h-8 flex-wrap items-center gap-2 text-sm">
