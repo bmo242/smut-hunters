@@ -192,7 +192,7 @@ export default async function AboutPage() {
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-5">
           <ButtonLink href="/#reviews">Read Our Reviews</ButtonLink>
           <ButtonLink href="/our-books" variant="outline">Discover Our Books</ButtonLink>
-          <ButtonLink href="/contact" variant="outline">Say Hello</ButtonLink>
+          <ButtonLink href="/contact" variant="outline">Want to Recommend a Book?</ButtonLink>
         </div>
       </section>
     </>
