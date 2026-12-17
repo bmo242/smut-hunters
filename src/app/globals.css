@@ -90,3 +90,18 @@ body {
   margin-inline: auto;
   background: url("/icons/divider.svg") center / contain no-repeat;
 }
+
+/* Gentle flicker on lit spice flames (off for people who prefer less motion) */
+@keyframes flame-flicker {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); filter: brightness(1); }
+  25% { transform: scale(0.97, 1.04) skewX(-1.5deg); filter: brightness(1.08); }
+  50% { transform: scale(1.02, 0.97) skewX(1deg); filter: brightness(0.94); }
+  75% { transform: scale(0.98, 1.03) skewX(-0.5deg); filter: brightness(1.05); }
+}
+.flame-flicker {
+  transform-origin: 50% 90%;
+  animation: flame-flicker 1.3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flame-flicker { animation: none; }
+}

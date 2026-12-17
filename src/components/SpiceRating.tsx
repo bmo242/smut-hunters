@@ -15,7 +15,15 @@ export default function SpiceRating({
   return (
     <div className="flex items-center gap-1" aria-label={`Spice level ${value} out of 5`} role="img">
       {flames.map((kind, i) => (
-        <img key={i} src={`/icons/flame-${kind}.svg`} width={size} height={size} alt="" />
+        <img
+          key={i}
+          src={`/icons/flame-${kind}.svg`}
+          width={size}
+          height={size}
+          alt=""
+          className={kind === "empty" ? "" : "flame-flicker"}
+          style={{ animationDelay: `${(i * 0.37) % 1.3}s` }}
+        />
       ))}
       {showLabel && <span className="ml-2 text-sm text-champagne/80">({value} / 5 Spice)</span>}
     </div>
