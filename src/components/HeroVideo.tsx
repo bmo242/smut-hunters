@@ -43,6 +43,7 @@ export default function HeroVideo() {
       loop
       playsInline
       preload="auto"
+      poster={src === HERO_VIDEO.desktop ? "/videos/hero-desktop-poster.webp" : undefined}
       aria-hidden
       onCanPlay={() => setReady(true)}
       className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}

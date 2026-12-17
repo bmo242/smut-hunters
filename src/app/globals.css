@@ -40,8 +40,9 @@ body {
 
 /* Image backgrounds fall back to a plum gradient until the real images are added */
 .bg-hero {
+  /* First frame of the banner video, so the still and the video line up */
   background-image:
-    url("/images/hero-desktop.webp"),
+    url("/videos/hero-desktop-poster.webp"),
     radial-gradient(ellipse at 30% 60%, #6b1e3f 0%, #2a0f24 45%, #0b0b0f 100%);
   background-size: cover;
   background-position: center;
