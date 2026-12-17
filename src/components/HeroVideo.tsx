@@ -1,51 +1,55 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { HERO_VIDEO } from "@/lib/site-config";
+
+type Clip = { src: string; poster: string };
 
 /**
  * Looping background video for the home banner (candles flickering).
  * - Sits on top of the still banner image (.bg-hero), which shows while it loads
  *   and for anyone whose device asks for reduced motion.
- * - Desktop and phone each get their own crop.
- * Which files to play is set in src/lib/site-config.ts (HERO_VIDEO).
+ * - Picks the clip whose shape fits the screen (see src/lib/site-config.ts).
  */
 export default function HeroVideo() {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [src, setSrc] = useState<string | null>(null);
+  const [clip, setClip] = useState<Clip | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mobile = window.matchMedia("(max-width: 767px)");
     const pick = () => {
-      if (reduce.matches) return setSrc(null);
-      setSrc(mobile.matches ? HERO_VIDEO.mobile : HERO_VIDEO.desktop);
+      if (reduce.matches) return setClip(null);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w < 768) return setClip(HERO_VIDEO.mobile);
+      // Wider than 2:1 → the 21:9 clip fits best; otherwise the 16:9 one.
+      const next = w / h > 2 ? HERO_VIDEO.wide ?? HERO_VIDEO.standard : HERO_VIDEO.standard ?? HERO_VIDEO.wide;
+      setClip((prev) => (prev?.src === next?.src ? prev : next));
     };
     pick();
     reduce.addEventListener("change", pick);
-    mobile.addEventListener("change", pick);
+    window.addEventListener("resize", pick);
     return () => {
       reduce.removeEventListener("change", pick);
-      mobile.removeEventListener("change", pick);
+      window.removeEventListener("resize", pick);
     };
   }, []);
 
-  if (!src) return null;
+  if (!clip) return null;
 
   return (
     <video
-      ref={ref}
-      key={src}
-      src={src}
+      key={clip.src}
+      src={clip.src}
+      poster={clip.poster}
       autoPlay
       muted
       loop
       playsInline
       preload="auto"
-      poster={src === HERO_VIDEO.desktop ? "/videos/hero-desktop-poster.webp" : undefined}
       aria-hidden
       onCanPlay={() => setReady(true)}
+      onEmptied={() => setReady(false)}
       className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}
     />
   );
