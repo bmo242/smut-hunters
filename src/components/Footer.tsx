@@ -13,7 +13,7 @@ export default function Footer({ socials }: { socials: SiteSettings["socials"] }
           not-so-favourite) reads.
         </p>
         <nav className="flex flex-wrap justify-center gap-6 text-sm text-champagne/80">
-          <Link href="/reviews" className="hover:text-cream">Reviews</Link>
+          <Link href="/#reviews" className="hover:text-cream">Reviews</Link>
           <Link href="/our-books" className="hover:text-cream">Our Books</Link>
           <Link href="/about" className="hover:text-cream">About</Link>
           <Link href="/contact" className="hover:text-cream">Contact</Link>

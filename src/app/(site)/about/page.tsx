@@ -74,7 +74,7 @@ const features = [
   {
     title: "Honest Reviews",
     text: "What worked, what didn't, and who we'd hand it to. No sponsored gushing.",
-    href: "/reviews",
+    href: "/#reviews",
     cta: "Read our reviews",
   },
   {
@@ -86,7 +86,7 @@ const features = [
   {
     title: "Trope Breakdowns",
     text: "Filter by the tropes you crave, from enemies to lovers to morally grey villains.",
-    href: "/reviews",
+    href: "/#reviews",
     cta: "Browse by trope",
   },
 ];
@@ -190,7 +190,7 @@ export default async function AboutPage() {
       <section className="bg-books-banner px-5 py-20 text-center">
         <h2 className="font-display text-3xl text-cream md:text-4xl">Ready to Find Your Next Obsession?</h2>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-5">
-          <ButtonLink href="/reviews">Read Our Reviews</ButtonLink>
+          <ButtonLink href="/#reviews">Read Our Reviews</ButtonLink>
           <ButtonLink href="/our-books" variant="outline">Discover Our Books</ButtonLink>
           <ButtonLink href="/contact" variant="outline">Say Hello</ButtonLink>
         </div>

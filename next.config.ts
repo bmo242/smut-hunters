@@ -7,7 +7,10 @@ const nextConfig: NextConfig = {
     // Covers and images uploaded in /admin live in Supabase Storage.
     remotePatterns: [new URL(`${supabaseUrl}/storage/v1/object/public/**`)],
   },
-  /* config options here */
+  // The reviews list lives on the home page now; keep old links working.
+  async redirects() {
+    return [{ source: "/reviews", destination: "/#reviews", permanent: true }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

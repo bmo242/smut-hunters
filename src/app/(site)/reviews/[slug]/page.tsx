@@ -30,7 +30,7 @@ export default async function ReviewPage({ params }: PageProps<"/reviews/[slug]"
   return (
     <article className="bg-page-header px-5 pt-10 pb-20">
       <div className="mx-auto max-w-5xl">
-        <Link href="/reviews" className="text-sm text-champagne/80 hover:text-cream">← Back to Reviews</Link>
+        <Link href="/#reviews" className="text-sm text-champagne/80 hover:text-cream">← Back to Reviews</Link>
 
         <div className="mt-8 grid gap-10 md:grid-cols-[260px_1fr]">
           <BookCover src={review.coverImage} title={review.title} author={review.author} priority className="mx-auto w-56 md:w-full" />

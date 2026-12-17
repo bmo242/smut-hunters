@@ -6,7 +6,7 @@ export default function NotFound() {
       <span className="divider" aria-hidden />
       <h1 className="font-display text-4xl text-cream">Lost in the stacks</h1>
       <p className="text-champagne/85">That page doesn&apos;t exist, but plenty of good books do.</p>
-      <ButtonLink href="/reviews">Browse Reviews</ButtonLink>
+      <ButtonLink href="/#reviews">Browse Reviews</ButtonLink>
     </section>
   );
 }

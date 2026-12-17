@@ -3,10 +3,16 @@ import Logo from "@/components/Logo";
 import ButtonLink from "@/components/ButtonLink";
 import SectionHeading from "@/components/SectionHeading";
 import { ReviewCardWide } from "@/components/ReviewCard";
-import { getLatestReviews, getSettings } from "@/lib/data";
+import ReviewsBrowser from "@/components/ReviewsBrowser";
+import { getFilterOptions, getLatestReviews, getReviews, getSettings } from "@/lib/data";
 
 export default async function HomePage() {
-  const [latest, settings] = await Promise.all([getLatestReviews(3), getSettings()]);
+  const [latest, settings, reviews, { genres, tropes }] = await Promise.all([
+    getLatestReviews(3),
+    getSettings(),
+    getReviews(),
+    getFilterOptions(),
+  ]);
 
   return (
     <>
@@ -20,7 +26,7 @@ export default async function HomePage() {
           </p>
           <p className="max-w-lg text-lg text-cream/95 sm:text-xl">{settings.intro}</p>
           <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:gap-5">
-            <ButtonLink href="/reviews">Read Our Reviews</ButtonLink>
+            <ButtonLink href="#reviews">Read Our Reviews</ButtonLink>
             <ButtonLink href="/our-books" variant="outline">Discover Our Books</ButtonLink>
           </div>
         </div>
@@ -43,9 +49,17 @@ export default async function HomePage() {
               <ReviewCardWide key={r.slug} review={r} />
             ))}
           </div>
-          <div className="mt-14 text-center">
-            <ButtonLink href="/reviews" variant="outline">All Reviews</ButtonLink>
-          </div>
+        </div>
+      </section>
+
+      {/* All reviews: filters, search and the full list */}
+      <section id="reviews" className="scroll-mt-20 px-5 py-20">
+        <div className="mx-auto max-w-7xl">
+          <SectionHeading
+            title="Book Reviews"
+            intro="Honest reviews, spice ratings and trope breakdowns for all our favourite (and not-so-favourite) reads."
+          />
+          <ReviewsBrowser reviews={reviews} genres={genres} tropes={tropes} />
         </div>
       </section>
 

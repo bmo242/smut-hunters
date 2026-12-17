@@ -10,7 +10,7 @@ import { SocialIcons } from "./SocialIcons";
 
 const nav = [
   { href: "/", label: "Home" },
-  { href: "/reviews", label: "Reviews" },
+  { href: "/#reviews", label: "Reviews" },
   { href: "/our-books", label: "Our Books" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
@@ -34,7 +34,11 @@ export default function Header({ socials }: { socials: SiteSettings["socials"] }
   const isAuth = ["/login", "/signup", "/forgot-password"].some((p) => pathname.startsWith(p));
 
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === "/"
+      ? pathname === "/"
+      : href === "/#reviews"
+        ? pathname.startsWith("/reviews/")
+        : pathname.startsWith(href);
 
   return (
     <header className="sticky top-0 z-40 border-b border-champagne/10 bg-ink/85 backdrop-blur">
