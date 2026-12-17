@@ -31,7 +31,7 @@ export default async function OurBooksPage() {
               <div className="flex-1">
                 <h2 className="font-display text-3xl text-cream md:text-4xl">{book.title}</h2>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {book.tropes.map((t) => <TropeTag key={t}>{t}</TropeTag>)}
+                  {book.tropes.map((t) => <TropeTag key={t} filter={{ kind: "trope", value: t }}>{t}</TropeTag>)}
                 </div>
                 <p className="mt-4 text-lg italic text-champagne">{book.tagline}</p>
                 <p className="mt-3 leading-relaxed text-cream/85">{book.description}</p>

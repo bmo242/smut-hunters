@@ -1,25 +1,66 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import type { ReviewedBook } from "@/lib/types";
 import { ReviewCardGrid } from "./ReviewCard";
 
 const selectCls =
   "w-full rounded-sm border border-champagne/30 bg-ink/60 px-3 py-2 text-sm text-cream focus:border-rose focus:outline-none";
 
-export default function ReviewsBrowser({
+type Props = { reviews: ReviewedBook[]; genres: string[]; tropes: string[] };
+type Filters = { genre: string; trope: string; spice: string };
+const NONE: Filters = { genre: "", trope: "", spice: "" };
+
+/**
+ * Reviews grid with filters. Genre, trope and spice live in the URL
+ * (e.g. /?trope=Slow%20Burn#reviews), so clickable tags anywhere on the site
+ * can link to a filtered list, and filtered views can be shared.
+ */
+export default function ReviewsBrowser(props: Props) {
+  return (
+    <Suspense fallback={<Browser {...props} filters={NONE} />}>
+      <UrlBrowser {...props} />
+    </Suspense>
+  );
+}
+
+function UrlBrowser(props: Props) {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const filters: Filters = {
+    genre: params.get("genre") ?? "",
+    trope: params.get("trope") ?? "",
+    spice: params.get("spice") ?? "",
+  };
+
+  function setFilters(patch: Partial<Filters>) {
+    const next = new URLSearchParams(params.toString());
+    for (const [k, v] of Object.entries(patch)) {
+      if (v) next.set(k, v);
+      else next.delete(k);
+    }
+    const qs = next.toString();
+    router.replace(`${pathname}${qs ? `?${qs}` : ""}#reviews`, { scroll: false });
+  }
+
+  return <Browser {...props} filters={filters} onChange={setFilters} />;
+}
+
+function Browser({
   reviews,
   genres,
   tropes,
-}: {
-  reviews: ReviewedBook[];
-  genres: string[];
-  tropes: string[];
-}) {
-  const [genre, setGenre] = useState("");
-  const [trope, setTrope] = useState("");
-  const [spice, setSpice] = useState("");
+  filters,
+  onChange,
+}: Props & { filters: Filters; onChange?: (patch: Partial<Filters>) => void }) {
   const [query, setQuery] = useState("");
+  const { genre, trope, spice } = filters;
+
+  // Include a value from the URL even if no published review uses it yet.
+  const genreOptions = genre && !genres.includes(genre) ? [...genres, genre].sort() : genres;
+  const tropeOptions = trope && !tropes.includes(trope) ? [...tropes, trope].sort() : tropes;
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -31,29 +72,35 @@ export default function ReviewsBrowser({
         (!q ||
           r.title.toLowerCase().includes(q) ||
           r.author.toLowerCase().includes(q) ||
-          r.tropes.some((t) => t.toLowerCase().includes(q))),
+          r.tropes.some((t) => t.toLowerCase().includes(q)) ||
+          r.genres.some((g) => g.toLowerCase().includes(q))),
     );
   }, [reviews, genre, trope, spice, query]);
 
-  const hasFilters = genre || trope || spice || query;
+  const hasFilters = Boolean(genre || trope || spice || query);
+  const active = [
+    genre && { key: "genre" as const, label: genre },
+    trope && { key: "trope" as const, label: trope },
+    spice && { key: "spice" as const, label: `${spice}+ flames` },
+  ].filter(Boolean) as { key: keyof Filters; label: string }[];
 
   return (
     <div>
-      <div className="mb-10 grid grid-cols-2 gap-3 md:grid-cols-[1fr_1fr_1fr_2fr]">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-[1fr_1fr_1fr_2fr]">
         <label className="sr-only" htmlFor="f-genre">Genre</label>
-        <select id="f-genre" className={selectCls} value={genre} onChange={(e) => setGenre(e.target.value)}>
+        <select id="f-genre" className={selectCls} value={genre} onChange={(e) => onChange?.({ genre: e.target.value })}>
           <option value="">Genre</option>
-          {genres.map((g) => <option key={g}>{g}</option>)}
+          {genreOptions.map((g) => <option key={g}>{g}</option>)}
         </select>
 
         <label className="sr-only" htmlFor="f-trope">Trope</label>
-        <select id="f-trope" className={selectCls} value={trope} onChange={(e) => setTrope(e.target.value)}>
+        <select id="f-trope" className={selectCls} value={trope} onChange={(e) => onChange?.({ trope: e.target.value })}>
           <option value="">Trope</option>
-          {tropes.map((t) => <option key={t}>{t}</option>)}
+          {tropeOptions.map((t) => <option key={t}>{t}</option>)}
         </select>
 
         <label className="sr-only" htmlFor="f-spice">Spice level</label>
-        <select id="f-spice" className={selectCls} value={spice} onChange={(e) => setSpice(e.target.value)}>
+        <select id="f-spice" className={selectCls} value={spice} onChange={(e) => onChange?.({ spice: e.target.value })}>
           <option value="">Spice Level</option>
           {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}+ flames</option>)}
         </select>
@@ -69,6 +116,37 @@ export default function ReviewsBrowser({
         />
       </div>
 
+      <div className="mb-8 flex min-h-8 flex-wrap items-center gap-2 text-sm">
+        {active.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            onClick={() => onChange?.({ [f.key]: "" })}
+            className="inline-flex items-center gap-1.5 rounded-sm border border-rose bg-rose/25 px-2.5 py-0.5 text-xs tracking-wide text-cream hover:bg-rose/40"
+            aria-label={`Remove filter ${f.label}`}
+          >
+            {f.label} <span aria-hidden>×</span>
+          </button>
+        ))}
+        {hasFilters && (
+          <span className="text-champagne/70">
+            {results.length} {results.length === 1 ? "review" : "reviews"}
+          </span>
+        )}
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              onChange?.({ genre: "", trope: "", spice: "" });
+            }}
+            className="ml-auto text-champagne underline underline-offset-4 hover:text-rose"
+          >
+            Clear all
+          </button>
+        )}
+      </div>
+
       {results.length > 0 ? (
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3 lg:grid-cols-4">
           {results.map((r) => (
@@ -77,18 +155,6 @@ export default function ReviewsBrowser({
         </div>
       ) : (
         <p className="py-16 text-center text-champagne/80">No reviews match those filters yet.</p>
-      )}
-
-      {hasFilters && (
-        <div className="mt-10 text-center">
-          <button
-            type="button"
-            onClick={() => { setGenre(""); setTrope(""); setSpice(""); setQuery(""); }}
-            className="text-sm text-champagne underline underline-offset-4 hover:text-rose"
-          >
-            Clear filters
-          </button>
-        </div>
       )}
     </div>
   );

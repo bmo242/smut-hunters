@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookCover from "@/components/BookCover";
 import SpiceRating from "@/components/SpiceRating";
-import TropeTag from "@/components/TropeTag";
+import TropeTag, { filterHref } from "@/components/TropeTag";
 import { getReview, getReviews } from "@/lib/data";
 
 export async function generateStaticParams() {
@@ -45,7 +45,7 @@ export default async function ReviewPage({ params }: PageProps<"/reviews/[slug]"
               <SpiceRating value={review.spice} size={22} showLabel />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              {review.genres.map((g) => <TropeTag key={g}>{g}</TropeTag>)}
+              {review.genres.map((g) => <TropeTag key={g} filter={{ kind: "genre", value: g }}>{g}</TropeTag>)}
             </div>
 
             <h2 className="mt-8 font-display text-xl text-cream">Our Review</h2>
@@ -72,8 +72,11 @@ export default async function ReviewPage({ params }: PageProps<"/reviews/[slug]"
               <h2 className="font-display text-lg text-cream">Tropes</h2>
               <ul className="mt-2 space-y-1.5 text-sm text-cream/90">
                 {review.tropes.map((t) => (
-                  <li key={t} className="flex items-center gap-2">
-                    <span className="text-rose" aria-hidden>✓</span> {t}
+                  <li key={t}>
+                    <Link href={filterHref("trope", t)} className="group flex items-center gap-2 hover:text-rose">
+                      <span className="text-rose" aria-hidden>✓</span>
+                      <span className="underline decoration-transparent underline-offset-4 group-hover:decoration-rose">{t}</span>
+                    </Link>
                   </li>
                 ))}
               </ul>

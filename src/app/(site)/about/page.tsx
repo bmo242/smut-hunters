@@ -48,7 +48,7 @@ function AuthorCard({ author }: { author: Author }) {
           <p className="mb-2 text-xs tracking-[0.2em] text-champagne/60 uppercase">Favourite tropes</p>
           <div className="flex flex-wrap gap-1.5">
             {author.favouriteTropes.map((t) => (
-              <TropeTag key={t}>{t}</TropeTag>
+              <TropeTag key={t} filter={{ kind: "trope", value: t }}>{t}</TropeTag>
             ))}
           </div>
         </div>

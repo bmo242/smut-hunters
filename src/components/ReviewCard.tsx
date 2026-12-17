@@ -19,7 +19,7 @@ export function ReviewCardWide({ review }: { review: ReviewedBook }) {
         <SpiceRating value={review.spice} />
         <div className="flex flex-wrap gap-1.5">
           {review.genres.slice(0, 2).map((g) => (
-            <TropeTag key={g}>{g}</TropeTag>
+            <TropeTag key={g} filter={{ kind: "genre", value: g }}>{g}</TropeTag>
           ))}
         </div>
         <p className="text-sm text-champagne/90">{review.teaser}</p>
