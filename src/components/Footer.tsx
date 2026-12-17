@@ -1,8 +1,9 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import { SocialIcons } from "./SocialIcons";
+import type { SiteSettings } from "@/lib/types";
 
-export default function Footer() {
+export default function Footer({ socials }: { socials: SiteSettings["socials"] }) {
   return (
     <footer className="border-t border-champagne/10 bg-ink">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-5 py-12 text-center">
@@ -17,7 +18,7 @@ export default function Footer() {
           <Link href="/about" className="hover:text-cream">About</Link>
           <Link href="/contact" className="hover:text-cream">Contact</Link>
         </nav>
-        <SocialIcons />
+        <SocialIcons socials={socials} />
         <p className="text-xs text-champagne/50">
           © Smut Hunters. Book covers belong to their publishers. 18+ content.
         </p>

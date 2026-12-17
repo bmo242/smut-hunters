@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 // Fonts are self-hosted from npm (no Google Fonts request at runtime).
 import "@fontsource/cinzel-decorative/latin-400.css";
 import "@fontsource/cinzel-decorative/latin-700.css";
@@ -25,11 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className="h-full antialiased"
     >
-      <body className="flex min-h-full flex-col">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-      </body>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

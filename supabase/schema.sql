@@ -1,67 +1,242 @@
--- Smut Hunters: Supabase schema (OPTIONAL, for "part 3")
--- The site currently runs on the JSON files in /src/content.
--- Run this in Supabase → SQL Editor when you're ready to move content into a database.
--- Columns match /src/lib/types.ts, so the pages don't need to change.
+-- =====================================================================
+-- Smut Hunters: full Supabase setup
+-- Run once in a NEW Supabase project: Dashboard → SQL Editor → paste → Run.
+-- Then run supabase/seed.sql for the starter content (optional),
+-- and add your own email to admin_emails (see bottom of this file).
+-- =====================================================================
 
--- Reviews of other authors' books ------------------------------------------
+-- ---------------------------------------------------------------------
+-- Admin allowlist: only these emails can create an account and use /admin
+-- ---------------------------------------------------------------------
+create table if not exists public.admin_emails (
+  email     text primary key check (email = lower(email)),
+  added_at  timestamptz not null default now()
+);
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.admin_emails
+    where email = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+-- Block sign-ups from emails that aren't on the allowlist.
+create or replace function public.enforce_admin_signup()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not exists (select 1 from public.admin_emails where email = lower(new.email)) then
+    raise exception 'signup_not_allowed' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function public.enforce_admin_signup() from public, anon, authenticated;
+
+drop trigger if exists enforce_admin_signup on auth.users;
+create trigger enforce_admin_signup
+  before insert on auth.users
+  for each row execute function public.enforce_admin_signup();
+
+-- ---------------------------------------------------------------------
+-- Reviews of other authors' books
+-- ---------------------------------------------------------------------
 create table if not exists public.reviews (
-  slug          text primary key,
+  id            uuid primary key default gen_random_uuid(),
+  slug          text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   title         text not null,
   author        text not null,
   series        text,
   genres        text[] not null default '{}',
   tropes        text[] not null default '{}',
-  spice         numeric(2,1) not null check (spice between 0 and 5),
-  cover_image   text,            -- path in the "covers" storage bucket, or a full URL
-  teaser        text not null,
-  review        text not null,
-  summary       text not null,
+  spice         numeric(2,1) not null default 0 check (spice between 0 and 5 and spice * 2 = floor(spice * 2)),
+  cover_image   text,
+  teaser        text not null default '',
+  review        text not null default '',
+  summary       text not null default '',
   spice_note    text,
   published_at  date not null default current_date,
   featured      boolean not null default false,
+  status        text not null default 'draft' check (status in ('draft', 'published')),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+create index if not exists reviews_status_published_idx on public.reviews (status, published_at desc);
+
+-- ---------------------------------------------------------------------
+-- The authors' own books
+-- ---------------------------------------------------------------------
+create table if not exists public.own_books (
+  id            uuid primary key default gen_random_uuid(),
+  slug          text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  title         text not null,
+  tagline       text not null default '',
+  description   text not null default '',
+  tropes        text[] not null default '{}',
+  spice         numeric(2,1) not null default 0 check (spice between 0 and 5 and spice * 2 = floor(spice * 2)),
+  cover_image   text,
+  buy_links     jsonb not null default '[]'::jsonb,
+  release_date  date,
+  sort_order    int not null default 0,
+  status        text not null default 'draft' check (status in ('draft', 'published')),
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
 
-create index if not exists reviews_published_at_idx on public.reviews (published_at desc);
-
--- The site owners' own books ----------------------------------------------
-create table if not exists public.own_books (
-  slug          text primary key,
-  title         text not null,
-  tagline       text not null,
-  description   text not null,
-  tropes        text[] not null default '{}',
-  spice         numeric(2,1) not null check (spice between 0 and 5),
-  cover_image   text,
-  buy_links     jsonb not null default '[]',   -- [{ "label": "Amazon", "url": "https://..." }]
-  release_date  date,
-  sort_order    int not null default 0,
-  created_at    timestamptz not null default now()
+-- ---------------------------------------------------------------------
+-- Site settings (single row, id = 1)
+-- ---------------------------------------------------------------------
+create table if not exists public.site_settings (
+  id          int primary key default 1 check (id = 1),
+  name        text not null default 'Smut Hunters',
+  tagline     text not null default '',
+  intro       text not null default '',
+  email       text not null default '',
+  instagram   text,
+  tiktok      text,
+  goodreads   text,
+  about       text not null default '',
+  updated_at  timestamptz not null default now()
 );
+insert into public.site_settings (id) values (1) on conflict (id) do nothing;
 
--- Public read, no public write ---------------------------------------------
-alter table public.reviews   enable row level security;
-alter table public.own_books enable row level security;
-
-create policy "Public can read reviews"   on public.reviews   for select using (true);
-create policy "Public can read own books" on public.own_books for select using (true);
--- Writes happen from the Supabase dashboard (or an admin area added later)
--- using the service role, which bypasses RLS.
-
--- Keep updated_at fresh -----------------------------------------------------
-create or replace function public.touch_updated_at() returns trigger
-language plpgsql as $$
+-- ---------------------------------------------------------------------
+-- updated_at
+-- ---------------------------------------------------------------------
+create or replace function public.touch_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
 begin
   new.updated_at = now();
   return new;
-end $$;
+end;
+$$;
 
 drop trigger if exists reviews_touch on public.reviews;
 create trigger reviews_touch before update on public.reviews
   for each row execute function public.touch_updated_at();
+drop trigger if exists own_books_touch on public.own_books;
+create trigger own_books_touch before update on public.own_books
+  for each row execute function public.touch_updated_at();
+drop trigger if exists site_settings_touch on public.site_settings;
+create trigger site_settings_touch before update on public.site_settings
+  for each row execute function public.touch_updated_at();
 
--- Storage bucket for cover images (public read) ----------------------------
-insert into storage.buckets (id, name, public)
-values ('covers', 'covers', true)
-on conflict (id) do nothing;
+-- ---------------------------------------------------------------------
+-- Rename / merge a trope or genre everywhere it's used (admins only)
+-- kind: 'trope' or 'genre'. Merging = renaming to a name that already exists.
+-- ---------------------------------------------------------------------
+create or replace function public.rename_term(kind text, old_name text, new_name text)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  if kind = 'genre' then
+    update public.reviews r
+       set genres = (
+         select coalesce(array_agg(x order by o), '{}')
+         from (select x, min(o) o
+               from unnest(array_replace(r.genres, old_name, new_name)) with ordinality t(x, o)
+               where x <> ''
+               group by x) s)
+     where old_name = any (r.genres);
+  elsif kind = 'trope' then
+    update public.reviews r
+       set tropes = (
+         select coalesce(array_agg(x order by o), '{}')
+         from (select x, min(o) o
+               from unnest(array_replace(r.tropes, old_name, new_name)) with ordinality t(x, o)
+               where x <> ''
+               group by x) s)
+     where old_name = any (r.tropes);
+    update public.own_books b
+       set tropes = (
+         select coalesce(array_agg(x order by o), '{}')
+         from (select x, min(o) o
+               from unnest(array_replace(b.tropes, old_name, new_name)) with ordinality t(x, o)
+               where x <> ''
+               group by x) s)
+     where old_name = any (b.tropes);
+  else
+    raise exception 'kind must be trope or genre';
+  end if;
+end;
+$$;
+
+-- ---------------------------------------------------------------------
+-- Row Level Security
+-- Public: read published content + settings. Admins: everything.
+-- ---------------------------------------------------------------------
+alter table public.admin_emails  enable row level security;
+alter table public.reviews       enable row level security;
+alter table public.own_books     enable row level security;
+alter table public.site_settings enable row level security;
+
+drop policy if exists "read published reviews" on public.reviews;
+create policy "read published reviews" on public.reviews
+  for select using (status = 'published' or (select public.is_admin()));
+drop policy if exists "admins write reviews" on public.reviews;
+create policy "admins write reviews" on public.reviews
+  for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
+drop policy if exists "read published books" on public.own_books;
+create policy "read published books" on public.own_books
+  for select using (status = 'published' or (select public.is_admin()));
+drop policy if exists "admins write books" on public.own_books;
+create policy "admins write books" on public.own_books
+  for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
+drop policy if exists "read settings" on public.site_settings;
+create policy "read settings" on public.site_settings for select using (true);
+drop policy if exists "admins update settings" on public.site_settings;
+create policy "admins update settings" on public.site_settings
+  for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
+drop policy if exists "admins manage allowlist" on public.admin_emails;
+create policy "admins manage allowlist" on public.admin_emails
+  for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
+-- ---------------------------------------------------------------------
+-- Storage: public "media" bucket for covers and images, admins upload
+-- ---------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('media', 'media', true, 10485760, array['image/jpeg','image/png','image/webp','image/gif','image/avif'])
+on conflict (id) do update set public = true,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "admins upload media" on storage.objects;
+create policy "admins upload media" on storage.objects
+  for insert to authenticated with check (bucket_id = 'media' and (select public.is_admin()));
+drop policy if exists "admins update media" on storage.objects;
+create policy "admins update media" on storage.objects
+  for update to authenticated using (bucket_id = 'media' and (select public.is_admin()));
+drop policy if exists "admins delete media" on storage.objects;
+create policy "admins delete media" on storage.objects
+  for delete to authenticated using (bucket_id = 'media' and (select public.is_admin()));
+drop policy if exists "admins list media" on storage.objects;
+create policy "admins list media" on storage.objects
+  for select to authenticated using (bucket_id = 'media' and (select public.is_admin()));
+
+-- ---------------------------------------------------------------------
+-- FIRST ADMIN: replace the email and run this line once.
+-- After that, admins can add each other from /admin/team.
+-- ---------------------------------------------------------------------
+-- insert into public.admin_emails (email) values ('you@example.com');

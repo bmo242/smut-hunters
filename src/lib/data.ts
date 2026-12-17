@@ -1,52 +1,83 @@
 /**
- * The ONLY place the site reads content from.
+ * Public content reads (what visitors see). Only published rows are returned.
  *
- * Today it reads the JSON files in /src/content.
- * To move to Supabase, rewrite these functions to query the tables in
- * supabase/schema.sql (see README → "Switching to Supabase").
- * Every page calls these functions, so nothing else needs to change.
+ * Each function is cached and tagged. When an author saves something in /admin,
+ * the matching tag is refreshed (see src/app/admin/actions.ts), so the live site
+ * updates straight away without a redeploy.
  */
-import reviewsJson from "@/content/reviews.json";
-import booksJson from "@/content/our-books.json";
-import settingsJson from "@/content/settings.json";
+import { cacheTag } from "next/cache";
+import { rowToOwnBook, rowToReview, rowToSettings } from "./mappers";
+import { publicSupabase } from "./supabase/public";
 import type { OwnBook, ReviewedBook, SiteSettings } from "./types";
 
-const reviews = reviewsJson as ReviewedBook[];
-const ownBooks = booksJson as OwnBook[];
-const settings = settingsJson as SiteSettings;
+export const TAGS = {
+  reviews: "reviews",
+  books: "own-books",
+  settings: "settings",
+  review: (slug: string) => `review:${slug}`,
+} as const;
 
 export async function getSettings(): Promise<SiteSettings> {
-  return settings;
+  "use cache";
+  cacheTag(TAGS.settings);
+  const { data, error } = await publicSupabase().from("site_settings").select("*").eq("id", 1).maybeSingle();
+  if (error) throw new Error(`Couldn't load site settings: ${error.message}`);
+  return rowToSettings(data);
 }
 
 export async function getReviews(): Promise<ReviewedBook[]> {
-  return [...reviews].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  "use cache";
+  cacheTag(TAGS.reviews);
+  const { data, error } = await publicSupabase()
+    .from("reviews")
+    .select("*")
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Couldn't load reviews: ${error.message}`);
+  return (data ?? []).map(rowToReview);
 }
 
 export async function getLatestReviews(count = 3): Promise<ReviewedBook[]> {
   const all = await getReviews();
   const featured = all.filter((r) => r.featured);
-  return (featured.length >= count ? featured : all).slice(0, count);
+  return (featured.length >= count ? featured : [...featured, ...all.filter((r) => !r.featured)]).slice(0, count);
 }
 
 export async function getReview(slug: string): Promise<ReviewedBook | undefined> {
-  return reviews.find((r) => r.slug === slug);
+  "use cache";
+  cacheTag(TAGS.reviews, TAGS.review(slug));
+  const { data, error } = await publicSupabase()
+    .from("reviews")
+    .select("*")
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+  if (error) throw new Error(`Couldn't load review: ${error.message}`);
+  return data ? rowToReview(data) : undefined;
 }
 
 export async function getOwnBooks(): Promise<OwnBook[]> {
-  return ownBooks;
+  "use cache";
+  cacheTag(TAGS.books);
+  const { data, error } = await publicSupabase()
+    .from("own_books")
+    .select("*")
+    .eq("status", "published")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Couldn't load books: ${error.message}`);
+  return (data ?? []).map(rowToOwnBook);
 }
 
-/** Unique genres and tropes across all reviews, for the filters. */
+/** Unique genres and tropes across published reviews, for the filters. */
 export async function getFilterOptions() {
+  const reviews = await getReviews();
   const genres = new Set<string>();
   const tropes = new Set<string>();
   for (const r of reviews) {
     r.genres.forEach((g) => genres.add(g));
     r.tropes.forEach((t) => tropes.add(t));
   }
-  return {
-    genres: [...genres].sort(),
-    tropes: [...tropes].sort(),
-  };
+  return { genres: [...genres].sort(), tropes: [...tropes].sort() };
 }

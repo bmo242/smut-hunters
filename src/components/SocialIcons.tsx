@@ -1,4 +1,4 @@
-import settings from "@/content/settings.json";
+import type { SiteSettings } from "@/lib/types";
 
 const icons = {
   instagram: (
@@ -10,8 +10,7 @@ const icons = {
 
 const labels = { instagram: "Instagram", tiktok: "TikTok", goodreads: "Goodreads" } as const;
 
-export function SocialIcons() {
-  const socials = settings.socials as Partial<Record<keyof typeof icons, string>>;
+export function SocialIcons({ socials }: { socials: SiteSettings["socials"] }) {
   return (
     <div className="flex items-center gap-4">
       {(Object.keys(icons) as (keyof typeof icons)[]).map((key) =>

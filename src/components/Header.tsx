@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { browserSupabase } from "@/lib/supabase/browser";
+import type { SiteSettings } from "@/lib/types";
 import Logo from "./Logo";
 import { SocialIcons } from "./SocialIcons";
 
@@ -14,9 +16,20 @@ const nav = [
   { href: "/contact", label: "Contact" },
 ];
 
-export default function Header() {
+export default function Header({ socials }: { socials: SiteSettings["socials"] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  // Show "Dashboard" in place of "Log In" when an author is signed in.
+  useEffect(() => {
+    const supabase = browserSupabase();
+    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(Boolean(session)));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+  const accountHref = signedIn ? "/admin" : "/login";
+  const accountLabel = signedIn ? "Dashboard" : "Log In";
 
   const isAuth = ["/login", "/signup", "/forgot-password"].some((p) => pathname.startsWith(p));
 
@@ -45,14 +58,14 @@ export default function Header() {
         </nav>
 
         <div className="hidden items-center gap-5 md:flex">
-          <SocialIcons />
+          <SocialIcons socials={socials} />
           <Link
-            href="/login"
+            href={accountHref}
             className={`rounded-sm border px-4 py-1.5 text-sm tracking-wide transition-colors ${
               isAuth ? "border-rose bg-burgundy/70 text-cream" : "border-champagne/50 text-cream hover:border-rose hover:bg-burgundy/50"
             }`}
           >
-            Log In
+            {accountLabel}
           </Link>
         </div>
 
@@ -88,14 +101,14 @@ export default function Header() {
             </Link>
           ))}
           <Link
-            href="/login"
+            href={accountHref}
             onClick={() => setOpen(false)}
             className="mt-5 block rounded-sm border border-champagne/50 py-3 text-center text-cream"
           >
-            Log In
+            {accountLabel}
           </Link>
           <div className="pt-5">
-            <SocialIcons />
+            <SocialIcons socials={socials} />
           </div>
         </nav>
       )}
