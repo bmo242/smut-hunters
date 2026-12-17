@@ -7,8 +7,6 @@ import "@fontsource/cinzel-decorative/latin-700.css";
 import "@fontsource/lora/latin-400.css";
 import "@fontsource/lora/latin-400-italic.css";
 import "@fontsource/lora/latin-600.css";
-// Pinyon Script is a stand-in for the logo lettering until the final logo file is added.
-import "@fontsource/pinyon-script/latin-400.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,6 +14,7 @@ export const metadata: Metadata = {
     default: "Smut Hunters | Book Reviews, Spicy Reads, Romance Obsession",
     template: "%s | Smut Hunters",
   },
+  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   description:
     "Two romance addicts on the hunt for the hottest, darkest and most addictive reads. Honest reviews, spice ratings and trope breakdowns.",
 };

@@ -5,7 +5,7 @@ Book reviews, spicy reads and romance obsession: a Next.js website for two roman
 - **Framework:** Next.js 16 (App Router, TypeScript) + Tailwind CSS 4
 - **Content:** JSON files in `src/content/` (no database needed)
 - **Hosting:** Vercel
-- **Fonts:** self-hosted via `@fontsource` (Cinzel Decorative, Lora, Pinyon Script)
+- **Fonts:** self-hosted via `@fontsource` (Cinzel Decorative, Lora)
 
 ---
 
@@ -80,22 +80,24 @@ Add an entry to `src/content/our-books.json` (same idea, see existing entries).
 ### Site name, intro, email, socials
 Edit `src/content/settings.json`.
 
-## Images to add
+## Images
 
-The layout works without these: plum gradients show until the files exist.
-Save them in `public/images/` with these exact names (WebP recommended):
+All site images live in `public/images/` (WebP). To replace one, save the new file with the same name.
 
 | File | Used for | Size |
 |---|---|---|
-| `hero-desktop.webp` | Home hero background | ~2560×1100 |
-| `hero-mobile.webp` | Home hero on phones | ~1080×1920 |
-| `our-books-banner.webp` | "Our Books" banner on home | ~2560×1100 |
-| `page-header.webp` | Header behind page titles | ~2560×1100 |
+| `logo.webp` | Logo (nav, home hero, footer), transparent | 1400×811 |
+| `hero-desktop.webp` | Home hero background | 2560×1097 |
+| `hero-mobile.webp` | Home hero on phones | 1080×1910 |
+| `our-books-banner.webp` | "Our Books" banner on home | 2560×1097 |
+| `page-header.webp` | Header behind page titles | 2560×1097 |
 | `velvet.webp` | Repeating background texture | 512×512 tile |
-| `logo.svg` | Logo (then update `src/components/Logo.tsx`) | vector |
+| `rose-corner.webp` | Decorative roses (home, large screens), transparent | 900×900 |
 
-The logo is currently set in the Pinyon Script font as a stand-in. When the final logo file is ready,
-follow the comment at the top of `src/components/Logo.tsx`.
+Also in `src/app/`: `icon.svg` (favicon, the SH monogram), `apple-icon.png` (iPhone home screen)
+and `opengraph-image.jpg` (preview image when the site is shared on social media or in messages).
+
+If the logo's proportions change, update `RATIO` in `src/components/Logo.tsx`.
 
 ## Design tokens
 

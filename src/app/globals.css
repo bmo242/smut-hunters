@@ -15,7 +15,6 @@
 
   --font-display: "Cinzel Decorative", serif;
   --font-body: "Lora", Georgia, serif;
-  --font-script: "Pinyon Script", cursive;
 }
 
 html {
@@ -32,10 +31,11 @@ body {
 .bg-velvet {
   background-color: var(--color-plum);
   background-image:
+    linear-gradient(rgba(20, 6, 16, 0.55), rgba(20, 6, 16, 0.55)),
     url("/images/velvet.webp"),
     radial-gradient(ellipse at top, rgba(168, 61, 107, 0.12), transparent 60%),
     radial-gradient(ellipse at bottom, rgba(11, 11, 15, 0.9), transparent 70%);
-  background-size: 512px, cover, cover;
+  background-size: cover, 512px, cover, cover;
 }
 
 /* Image backgrounds fall back to a plum gradient until the real images are added */

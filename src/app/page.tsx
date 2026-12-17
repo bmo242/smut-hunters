@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Logo from "@/components/Logo";
 import ButtonLink from "@/components/ButtonLink";
 import SectionHeading from "@/components/SectionHeading";
@@ -26,8 +27,16 @@ export default async function HomePage() {
       </section>
 
       {/* Latest reviews */}
-      <section className="bg-velvet px-5 py-20">
-        <div className="mx-auto max-w-7xl">
+      <section className="bg-velvet relative overflow-hidden px-5 py-20">
+        <Image
+          src="/images/rose-corner.webp"
+          alt=""
+          width={420}
+          height={420}
+          aria-hidden
+          className="pointer-events-none absolute -top-28 -right-28 hidden w-[260px] rotate-[200deg] opacity-70 xl:block 2xl:w-[320px]"
+        />
+        <div className="relative mx-auto max-w-7xl">
           <SectionHeading title="Latest Reviews" />
           <div className="grid gap-12 md:grid-cols-3 md:gap-8">
             {latest.map((r) => (
