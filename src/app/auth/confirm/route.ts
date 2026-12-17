@@ -14,6 +14,16 @@ export async function GET(request: NextRequest) {
   const nextParam = searchParams.get("next") ?? "/admin";
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/admin";
 
+  // Errors sent back by Supabase/Google (e.g. a Google account whose email isn't invited).
+  const oauthError = `${searchParams.get("error") ?? ""} ${searchParams.get("error_description") ?? ""}`.toLowerCase();
+  if (oauthError.trim()) {
+    const reason =
+      oauthError.includes("database error saving new user") || oauthError.includes("signup_not_allowed")
+        ? "not_invited"
+        : "oauth";
+    return NextResponse.redirect(new URL(`/login?error=${reason}`, origin));
+  }
+
   const supabase = await serverSupabase();
   let ok = false;
 

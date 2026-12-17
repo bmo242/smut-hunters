@@ -140,10 +140,32 @@ From then on, every push to `main` redeploys automatically. Content changes made
 
 ---
 
+## Google sign-in
+
+The login and sign-up pages have a **Continue with Google** button. Invited emails are still the only ones
+that get in: a Google account whose email isn't on the Team list is turned away with a friendly message.
+
+To switch it on (one time, per Supabase project):
+
+1. **Google Cloud Console** ([console.cloud.google.com](https://console.cloud.google.com)):
+   - Create a project (or use an existing one).
+   - **APIs & Services → OAuth consent screen**: app name "Smut Hunters", support email, your domain.
+     Publish it (set it to *In production*) so any Google account can sign in.
+   - **APIs & Services → Credentials → Create credentials → OAuth client ID** → *Web application*.
+     - **Authorised JavaScript origins:** your site, e.g. `https://smuthunters.com`
+     - **Authorised redirect URIs:** `https://<your-project-ref>.supabase.co/auth/v1/callback`
+       (shown in Supabase on the Google provider page)
+   - Copy the **Client ID** and **Client secret**.
+2. **Supabase → Authentication → Sign In / Providers → Google**: turn it on, paste the Client ID and secret, save.
+3. Make sure **Authentication → URL Configuration** has your site in Site URL / Redirect URLs (see Handoff above).
+
+An admin who signs up with Google can still add a password later from **My Account**, or keep using Google.
+
 ## Adding an admin
 
 1. An existing admin adds the person's email at **/admin/team**.
-2. The person goes to **/signup**, creates a password with that same email, and confirms via the email link.
+2. The person goes to **/signup** and either clicks **Sign up with Google** (with a Google account on that email)
+   or creates a password with that same email and confirms via the email link.
 3. They log in at **/login** and land on the dashboard.
 
 To add the very first admin, run this in Supabase's SQL Editor:
