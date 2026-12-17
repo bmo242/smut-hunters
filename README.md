@@ -29,6 +29,7 @@ src/
     reviews/[slug]/       Single review page
     our-books/            The authors' own books
     about/  contact/
+    login/  signup/  forgot-password/   Account pages (design only, see "Logins")
   components/             Header, footer, cards, spice rating, etc.
   content/                ← ALL SITE CONTENT LIVES HERE
     reviews.json          Book reviews
@@ -173,6 +174,25 @@ Do this when you want to manage reviews from a dashboard instead of editing JSON
 
 New reviews will then appear after the next deploy. For instant updates, see the Next.js docs on
 revalidation (`revalidateTag` / `cacheLife`).
+
+## Logins
+
+`/login`, `/signup` and `/forgot-password` are **design only** for now. The forms validate and then show
+"Accounts are coming soon". The "Log In" button in the header links to `/login`.
+
+To make them work with Supabase Auth:
+
+1. Set up Supabase as in "Switching to Supabase" (steps 1, 4 and 6 are enough for logins alone).
+2. `npm install @supabase/ssr` and follow Supabase's Next.js Auth guide to add the browser/server clients
+   and session refresh.
+3. In `src/components/AuthForm.tsx`, replace the `// TODO` in `onSubmit` with:
+   - login: `supabase.auth.signInWithPassword({ email, password })`
+   - signup: `supabase.auth.signUp({ email, password, options: { data: { name } } })`
+   - forgot: `supabase.auth.resetPasswordForEmail(email, { redirectTo: "<site>/reset-password" })`
+   and show the real error or success message in place of "coming soon".
+4. Add a `/reset-password` page for choosing the new password (`supabase.auth.updateUser({ password })`).
+5. Swap the header's "Log In" button for the user's name and a "Log out" link when signed in.
+6. In Supabase → Authentication → URL Configuration, add the live domain as the Site URL.
 
 ## Contact form
 

@@ -18,6 +18,8 @@ export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  const isAuth = ["/login", "/signup", "/forgot-password"].some((p) => pathname.startsWith(p));
+
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -42,8 +44,16 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="hidden md:block">
+        <div className="hidden items-center gap-5 md:flex">
           <SocialIcons />
+          <Link
+            href="/login"
+            className={`rounded-sm border px-4 py-1.5 text-sm tracking-wide transition-colors ${
+              isAuth ? "border-rose bg-burgundy/70 text-cream" : "border-champagne/50 text-cream hover:border-rose hover:bg-burgundy/50"
+            }`}
+          >
+            Log In
+          </Link>
         </div>
 
         <button
@@ -77,7 +87,14 @@ export default function Header() {
               {item.label}
             </Link>
           ))}
-          <div className="pt-4">
+          <Link
+            href="/login"
+            onClick={() => setOpen(false)}
+            className="mt-5 block rounded-sm border border-champagne/50 py-3 text-center text-cream"
+          >
+            Log In
+          </Link>
+          <div className="pt-5">
             <SocialIcons />
           </div>
         </nav>
