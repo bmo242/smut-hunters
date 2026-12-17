@@ -28,6 +28,18 @@ export default function Header({ socials }: { socials: SiteSettings["socials"] }
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(Boolean(session)));
     return () => sub.subscription.unsubscribe();
   }, []);
+  // On the home page the header floats over the banner until you scroll.
+  const isHome = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!isHome) return;
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isHome]);
+  const floating = isHome && !scrolled && !open;
+
   const accountHref = signedIn ? "/admin" : "/login";
   const accountLabel = signedIn ? "Dashboard" : "Log In";
 
@@ -43,9 +55,20 @@ export default function Header({ socials }: { socials: SiteSettings["socials"] }
           : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-champagne/10 bg-ink/85 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3">
-        <Logo />
+    <header
+      className={`top-0 z-40 w-full transition-[background-color,border-color,backdrop-filter,padding] duration-500 ${
+        isHome ? "fixed" : "sticky"
+      } ${
+        floating
+          ? "border-b border-transparent bg-transparent [text-shadow:0_1px_12px_rgba(0,0,0,0.85)]"
+          : "border-b border-champagne/10 bg-ink/85 backdrop-blur"
+      }`}
+    >
+      <div className={`mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 transition-[padding] duration-500 ${floating ? "py-5" : "py-3"}`}>
+        {/* On the home page the big logo is in the banner, so the small one fades in on scroll */}
+        <div className={`transition-opacity duration-500 ${floating ? "pointer-events-none opacity-0" : "opacity-100"}`} aria-hidden={floating}>
+          <Logo />
+        </div>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
           {nav.map((item) => (

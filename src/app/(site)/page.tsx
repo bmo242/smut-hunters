@@ -1,4 +1,5 @@
 import Image from "next/image";
+import HeroVideo from "@/components/HeroVideo";
 import Logo from "@/components/Logo";
 import ButtonLink from "@/components/ButtonLink";
 import SectionHeading from "@/components/SectionHeading";
@@ -16,9 +17,15 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="bg-hero relative flex min-h-[78vh] items-center justify-center px-5 py-24 text-center">
-        <div className="flex max-w-3xl flex-col items-center gap-6">
+      {/* Hero: header floats over this; video sits over the still image */}
+      <section className="bg-hero relative flex min-h-svh items-center justify-center overflow-hidden px-5 pt-24 pb-16 text-center">
+        <HeroVideo />
+        {/* Darkening so the logo and text stay readable over the moving image */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(11,11,15,0.15)_0%,rgba(11,11,15,0.55)_70%),linear-gradient(180deg,rgba(11,11,15,0.55)_0%,rgba(11,11,15,0)_25%,rgba(11,11,15,0)_60%,#0b0b0f_100%)]"
+        />
+        <div className="relative flex max-w-3xl flex-col items-center gap-6">
           <h1 className="sr-only">Smut Hunters</h1>
           <Logo size="hero" />
           <p className="font-display text-xs tracking-[0.25em] text-champagne/90 uppercase sm:text-sm">
@@ -30,10 +37,17 @@ export default async function HomePage() {
             <ButtonLink href="/our-books" variant="outline">Discover Our Books</ButtonLink>
           </div>
         </div>
+        <a
+          href="#latest"
+          aria-label="Scroll down"
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 animate-bounce text-champagne/70 motion-reduce:animate-none hover:text-cream"
+        >
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6 9l6 6 6-6" /></svg>
+        </a>
       </section>
 
       {/* Latest reviews */}
-      <section className="bg-velvet relative overflow-hidden px-5 py-20">
+      <section id="latest" className="bg-velvet relative scroll-mt-16 overflow-hidden px-5 py-20">
         <Image
           src="/images/rose-corner.webp"
           alt=""
