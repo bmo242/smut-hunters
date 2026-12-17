@@ -1,0 +1,87 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import Logo from "./Logo";
+import { SocialIcons } from "./SocialIcons";
+
+const nav = [
+  { href: "/", label: "Home" },
+  { href: "/reviews", label: "Reviews" },
+  { href: "/our-books", label: "Our Books" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+export default function Header() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-champagne/10 bg-ink/85 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3">
+        <Logo />
+
+        <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
+          {nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`border-b pb-1 text-[15px] tracking-wide transition-colors ${
+                isActive(item.href)
+                  ? "border-champagne text-cream"
+                  : "border-transparent text-champagne/80 hover:text-cream"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden md:block">
+          <SocialIcons />
+        </div>
+
+        <button
+          type="button"
+          className="p-2 text-cream md:hidden"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+            {open ? (
+              <path d="M6 6l12 12M18 6L6 18" />
+            ) : (
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            )}
+          </svg>
+        </button>
+      </div>
+
+      {open && (
+        <nav className="border-t border-champagne/10 bg-ink px-5 pb-6 md:hidden" aria-label="Mobile">
+          {nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className={`block border-b border-champagne/10 py-3 text-lg ${
+                isActive(item.href) ? "text-cream" : "text-champagne/80"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <div className="pt-4">
+            <SocialIcons />
+          </div>
+        </nav>
+      )}
+    </header>
+  );
+}

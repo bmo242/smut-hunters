@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Smut Hunters design tokens
+   Change colours / fonts here and the whole site follows.
+------------------------------------------------------------------- */
+@theme {
+  --color-ink: #0b0b0f;        /* Deep Black */
+  --color-plum: #2a0f24;       /* Plum */
+  --color-plum-light: #3a1632;
+  --color-burgundy: #6b1e3f;   /* Burgundy */
+  --color-rose: #a83d6b;       /* Rose */
+  --color-champagne: #d8bfae;  /* Champagne */
+  --color-cream: #f5ede6;      /* Cream */
+
+  --font-display: "Cinzel Decorative", serif;
+  --font-body: "Lora", Georgia, serif;
+  --font-script: "Pinyon Script", cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-ink);
+  color: var(--color-cream);
+  font-family: var(--font-body);
+}
+
+/* Subtle velvet texture. Drop /public/images/velvet.webp in to use the real one. */
+.bg-velvet {
+  background-color: var(--color-plum);
+  background-image:
+    url("/images/velvet.webp"),
+    radial-gradient(ellipse at top, rgba(168, 61, 107, 0.12), transparent 60%),
+    radial-gradient(ellipse at bottom, rgba(11, 11, 15, 0.9), transparent 70%);
+  background-size: 512px, cover, cover;
+}
+
+/* Image backgrounds fall back to a plum gradient until the real images are added */
+.bg-hero {
+  background-image:
+    linear-gradient(180deg, rgba(11, 11, 15, 0.35) 0%, rgba(11, 11, 15, 0.55) 60%, var(--color-ink) 100%),
+    url("/images/hero-desktop.webp"),
+    radial-gradient(ellipse at 30% 60%, #6b1e3f 0%, #2a0f24 45%, #0b0b0f 100%);
+  background-size: cover;
+  background-position: center;
+}
+@media (max-width: 767px) {
+  .bg-hero {
+    background-image:
+      linear-gradient(180deg, rgba(11, 11, 15, 0.3) 0%, rgba(11, 11, 15, 0.6) 60%, var(--color-ink) 100%),
+      url("/images/hero-mobile.webp"),
+      radial-gradient(ellipse at 50% 80%, #6b1e3f 0%, #2a0f24 50%, #0b0b0f 100%);
+    background-size: cover;
+    background-position: center bottom;
+  }
+}
+.bg-books-banner {
+  background-image:
+    linear-gradient(90deg, rgba(11, 11, 15, 0.55), rgba(11, 11, 15, 0.25) 50%, rgba(11, 11, 15, 0.55)),
+    url("/images/our-books-banner.webp"),
+    radial-gradient(ellipse at center, #3a1632 0%, #2a0f24 50%, #0b0b0f 100%);
+  background-size: cover;
+  background-position: center;
+}
+.bg-page-header {
+  background-image:
+    linear-gradient(180deg, rgba(11, 11, 15, 0.2), var(--color-ink)),
+    url("/images/page-header.webp"),
+    radial-gradient(ellipse at 80% 0%, #6b1e3f 0%, #2a0f24 40%, #0b0b0f 100%);
+  background-size: cover;
+  background-position: center;
+}
+
+/* Gold-ish gradient text used for the logo + headings */
+.text-gradient {
+  background: linear-gradient(180deg, #f5ede6 0%, #e8b4c8 45%, #a83d6b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.divider {
+  display: block;
+  height: 20px;
+  width: 260px;
+  max-width: 80%;
+  margin-inline: auto;
+  background: url("/icons/divider.svg") center / contain no-repeat;
+}
