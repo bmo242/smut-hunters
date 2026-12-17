@@ -8,6 +8,7 @@ const items = [
   { href: "/admin", label: "Dashboard", icon: "M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6V11h-6v9zm0-16v5h6V4h-6z" },
   { href: "/admin/reviews", label: "Reviews", icon: "M4 5a2 2 0 012-2h9l5 5v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm10-2v5h5M8 12h8M8 16h6" },
   { href: "/admin/books", label: "Our Books", icon: "M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5v13c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0v-13zM12 5.5v13" },
+  { href: "/admin/authors", label: "Authors", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zm-7 9c0-3.9 3.1-6 7-6s7 2.1 7 6M19 4l.7 1.5L21 6l-1.3.5L19 8l-.7-1.5L17 6l1.3-.5L19 4z" },
   { href: "/admin/tropes", label: "Tropes & Genres", icon: "M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4M3 17l9 4 9-4" },
   { href: "/admin/media", label: "Media", icon: "M4 5h16v14H4V5zm0 10l4-4 4 4 3-3 5 5M15 9h.01" },
   { href: "/admin/settings", label: "Site Settings", icon: "M12 15a3 3 0 100-6 3 3 0 000 6zm7.4-3a7.4 7.4 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 00-2-1.2L14.5 3h-5l-.4 2.6a7.5 7.5 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 000 2.4l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 002 1.2l.4 2.6h5l.4-2.6a7.5 7.5 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" },

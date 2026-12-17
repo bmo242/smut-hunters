@@ -174,6 +174,42 @@ export async function renameTerm(_prev: ActionState, fd: FormData): Promise<Acti
   return { ok: newName ? `“${oldName}” is now “${newName}” everywhere.` : `“${oldName}” was removed everywhere.` };
 }
 
+/* ----------------------------- authors ----------------------------- */
+
+export async function saveAuthor(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const id = str(fd, "id");
+  const name = str(fd, "name");
+  if (!name) return { error: "Name is required." };
+  const ig = str(fd, "instagram");
+  const row = {
+    name,
+    role: str(fd, "role"),
+    bio: str(fd, "bio"),
+    photo: optStr(fd, "photo"),
+    favourite_tropes: list(fd, "favourite_tropes"),
+    current_read: optStr(fd, "current_read"),
+    instagram: ig ? (/^https?:\/\//i.test(ig) ? ig : `https://instagram.com/${ig.replace(/^@/, "")}`) : null,
+    sort_order: Number(fd.get("sort_order") ?? 0) || 0,
+    visible: fd.get("visible") === "on",
+  };
+  const query = id
+    ? supabase.from("authors").update(row).eq("id", id).select("id").single()
+    : supabase.from("authors").insert(row).select("id").single();
+  const { data, error } = await query;
+  if (error) return { error: `Couldn't save: ${error.message}` };
+  updateTag(TAGS.authors);
+  redirect(`/admin/authors/${data.id}?saved=1`);
+}
+
+export async function deleteAuthor(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.from("authors").delete().eq("id", str(fd, "id"));
+  if (error) throw new Error(error.message);
+  updateTag(TAGS.authors);
+  redirect("/admin/authors?deleted=1");
+}
+
 /* ----------------------------- settings ----------------------------- */
 
 export async function saveSettings(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -183,7 +219,14 @@ export async function saveSettings(_prev: ActionState, fd: FormData): Promise<Ac
     if (!v) return null;
     return /^https?:\/\//i.test(v) ? v : `https://${v}`;
   };
+  const spiceGuide = [1, 2, 3, 4, 5].map((level) => ({
+    level,
+    label: str(fd, `spice_label_${level}`),
+    text: str(fd, `spice_text_${level}`),
+  }));
   const row = {
+    about_heading: str(fd, "about_heading"),
+    spice_guide: spiceGuide,
     name: str(fd, "name") || "Smut Hunters",
     tagline: str(fd, "tagline"),
     intro: str(fd, "intro"),

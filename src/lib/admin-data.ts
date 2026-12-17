@@ -1,7 +1,7 @@
 /**
  * Reads for the admin area: includes drafts, never cached, run as the signed-in admin.
  */
-import { rowToOwnBook, rowToReview, rowToSettings } from "./mappers";
+import { rowToAuthor, rowToOwnBook, rowToReview, rowToSettings } from "./mappers";
 import { serverSupabase } from "./supabase/server";
 
 export async function adminReviews() {
@@ -66,4 +66,22 @@ export async function adminTeam() {
   const { data, error } = await supabase.from("admin_emails").select("*").order("added_at");
   if (error) throw new Error(error.message);
   return (data ?? []) as { email: string; added_at: string }[];
+}
+
+export async function adminAuthors() {
+  const supabase = await serverSupabase();
+  const { data, error } = await supabase
+    .from("authors")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(rowToAuthor);
+}
+
+export async function adminAuthor(id: string) {
+  const supabase = await serverSupabase();
+  const { data, error } = await supabase.from("authors").select("*").eq("id", id).maybeSingle();
+  if (error && !error.message.includes("invalid input syntax")) throw new Error(error.message);
+  return data ? rowToAuthor(data) : undefined;
 }

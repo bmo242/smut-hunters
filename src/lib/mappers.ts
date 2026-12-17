@@ -1,4 +1,4 @@
-import type { BuyLink, OwnBook, ReviewedBook, SiteSettings, Status } from "./types";
+import type { Author, BuyLink, OwnBook, ReviewedBook, SiteSettings, SpiceLevelInfo, Status } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
@@ -48,6 +48,8 @@ export function rowToOwnBook(r: Row): OwnBook {
 export function rowToSettings(r: Row | null): SiteSettings {
   return {
     name: r?.name ?? "Smut Hunters",
+    aboutHeading: r?.about_heading ?? "",
+    spiceGuide: (Array.isArray(r?.spice_guide) ? r.spice_guide : []) as SpiceLevelInfo[],
     tagline: r?.tagline ?? "",
     intro: r?.intro ?? "",
     about: r?.about ?? "",
@@ -58,5 +60,21 @@ export function rowToSettings(r: Row | null): SiteSettings {
       goodreads: opt(r?.goodreads),
     },
     updatedAt: r?.updated_at,
+  };
+}
+
+export function rowToAuthor(r: Row): Author {
+  return {
+    id: r.id,
+    name: r.name,
+    role: r.role ?? "",
+    bio: r.bio ?? "",
+    photo: opt(r.photo),
+    favouriteTropes: r.favourite_tropes ?? [],
+    currentRead: opt(r.current_read),
+    instagram: opt(r.instagram),
+    sortOrder: Number(r.sort_order ?? 0),
+    visible: r.visible !== false,
+    updatedAt: r.updated_at,
   };
 }

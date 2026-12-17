@@ -240,3 +240,43 @@ create policy "admins list media" on storage.objects
 -- After that, admins can add each other from /admin/team.
 -- ---------------------------------------------------------------------
 -- insert into public.admin_emails (email) values ('you@example.com');
+
+-- ---------------------------------------------------------------------
+-- About page: the authors, plus the spice rating guide
+-- ---------------------------------------------------------------------
+create table if not exists public.authors (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  role text not null default '',
+  bio text not null default '',
+  photo text,
+  favourite_tropes text[] not null default '{}',
+  current_read text,
+  instagram text,
+  sort_order int not null default 0,
+  visible boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+drop trigger if exists authors_touch on public.authors;
+create trigger authors_touch before update on public.authors
+  for each row execute function public.touch_updated_at();
+
+alter table public.authors enable row level security;
+drop policy if exists "read visible authors" on public.authors;
+create policy "read visible authors" on public.authors
+  for select using (visible or (select public.is_admin()));
+drop policy if exists "admins write authors" on public.authors;
+create policy "admins write authors" on public.authors
+  for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
+alter table public.site_settings
+  add column if not exists about_heading text not null default 'Two readers. One obsession.',
+  add column if not exists spice_guide jsonb not null default '[
+    {"level": 1, "label": "Sweet", "text": "Kissing and longing looks. Doors firmly closed."},
+    {"level": 2, "label": "Warm", "text": "Some heat and tension, but the details happen off the page."},
+    {"level": 3, "label": "Steamy", "text": "Open-door scenes, but not too many and not too detailed."},
+    {"level": 4, "label": "Spicy", "text": "Frequent, detailed open-door scenes. Keep a fan nearby."},
+    {"level": 5, "label": "Scorching", "text": "Explicit and plentiful. Read the content warnings first."}
+  ]'::jsonb;

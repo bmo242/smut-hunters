@@ -48,8 +48,30 @@ export interface OwnBook {
   updatedAt?: string;
 }
 
+export interface SpiceLevelInfo {
+  level: number;
+  label: string;
+  text: string;
+}
+
+export interface Author {
+  id: string;
+  name: string;
+  role: string;
+  bio: string;
+  photo?: string;
+  favouriteTropes: string[];
+  currentRead?: string;
+  instagram?: string;
+  sortOrder: number;
+  visible: boolean;
+  updatedAt?: string;
+}
+
 export interface SiteSettings {
   name: string;
+  aboutHeading: string;
+  spiceGuide: SpiceLevelInfo[];
   tagline: string;
   intro: string;
   about: string;

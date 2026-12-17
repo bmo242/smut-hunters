@@ -6,14 +6,15 @@
  * updates straight away without a redeploy.
  */
 import { cacheTag } from "next/cache";
-import { rowToOwnBook, rowToReview, rowToSettings } from "./mappers";
+import { rowToAuthor, rowToOwnBook, rowToReview, rowToSettings } from "./mappers";
 import { publicSupabase } from "./supabase/public";
-import type { OwnBook, ReviewedBook, SiteSettings } from "./types";
+import type { Author, OwnBook, ReviewedBook, SiteSettings } from "./types";
 
 export const TAGS = {
   reviews: "reviews",
   books: "own-books",
   settings: "settings",
+  authors: "authors",
   review: (slug: string) => `review:${slug}`,
 } as const;
 
@@ -68,6 +69,19 @@ export async function getOwnBooks(): Promise<OwnBook[]> {
     .order("created_at", { ascending: true });
   if (error) throw new Error(`Couldn't load books: ${error.message}`);
   return (data ?? []).map(rowToOwnBook);
+}
+
+export async function getAuthors(): Promise<Author[]> {
+  "use cache";
+  cacheTag(TAGS.authors);
+  const { data, error } = await publicSupabase()
+    .from("authors")
+    .select("*")
+    .eq("visible", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Couldn't load authors: ${error.message}`);
+  return (data ?? []).map(rowToAuthor);
 }
 
 /** Unique genres and tropes across published reviews, for the filters. */

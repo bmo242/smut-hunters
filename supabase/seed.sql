@@ -46,3 +46,10 @@ We review romance, romantasy and dark romance with honest opinions, a spice rati
 
 When we''re not reading, we''re writing our own stories, full of the tropes we love most.'
 where id = 1;
+
+insert into public.authors (name, role, bio, favourite_tropes, current_read, sort_order)
+select * from (values
+  ('Author One', 'Co-founder · Dark romance devotee', 'PLACEHOLDER: a short bio in her own words: how she got into romance, what she looks for in a book, and the one that started it all.', array['Enemies to Lovers','Morally Grey Hero','Slow Burn']::text[], 'Fourth Wing', 0),
+  ('Author Two', 'Co-founder · Romantasy obsessive', 'PLACEHOLDER: a short bio in her own words: her favourite worlds, her comfort reads, and the trope she will never get tired of.', array['Fae','Forced Proximity','Found Family']::text[], 'A Court of Thorns and Roses', 1)
+) as v(name, role, bio, favourite_tropes, current_read, sort_order)
+where not exists (select 1 from public.authors);
