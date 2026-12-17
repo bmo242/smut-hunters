@@ -75,7 +75,7 @@ export default function Header({ socials }: { socials: SiteSettings["socials"] }
             <Link
               key={item.href}
               href={item.href}
-              className={`border-b pb-1 text-[15px] tracking-wide transition-colors ${
+              className={`border-b pb-1 text-[13px] tracking-[0.18em] uppercase transition-colors ${
                 isActive(item.href)
                   ? "border-champagne text-cream"
                   : "border-transparent text-champagne/80 hover:text-cream"
@@ -90,7 +90,7 @@ export default function Header({ socials }: { socials: SiteSettings["socials"] }
           <SocialIcons socials={socials} />
           <Link
             href={accountHref}
-            className={`rounded-sm border px-4 py-1.5 text-sm tracking-wide transition-colors ${
+            className={`rounded-sm border px-4 py-1.5 text-[12px] tracking-[0.18em] uppercase transition-colors ${
               isAuth ? "border-rose bg-burgundy/70 text-cream" : "border-champagne/50 text-cream hover:border-rose hover:bg-burgundy/50"
             }`}
           >
@@ -122,7 +122,7 @@ export default function Header({ socials }: { socials: SiteSettings["socials"] }
               key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}
-              className={`block border-b border-champagne/10 py-3 text-lg ${
+              className={`block border-b border-champagne/10 py-3 text-sm tracking-[0.18em] uppercase ${
                 isActive(item.href) ? "text-cream" : "text-champagne/80"
               }`}
             >
@@ -132,7 +132,7 @@ export default function Header({ socials }: { socials: SiteSettings["socials"] }
           <Link
             href={accountHref}
             onClick={() => setOpen(false)}
-            className="mt-5 block rounded-sm border border-champagne/50 py-3 text-center text-cream"
+            className="mt-5 block rounded-sm border border-champagne/50 py-3 text-center text-sm tracking-[0.18em] text-cream uppercase"
           >
             {accountLabel}
           </Link>
