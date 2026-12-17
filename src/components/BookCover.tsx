@@ -26,7 +26,7 @@ export default function BookCover({
           src={src}
           alt={`Cover of ${title}`}
           fill
-          sizes="(max-width: 768px) 45vw, 240px"
+          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 320px"
           className="object-cover"
           priority={priority}
         />
