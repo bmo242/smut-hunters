@@ -20,6 +20,7 @@ export function rowToReview(r: Row): ReviewedBook {
     review: r.review ?? "",
     summary: r.summary ?? "",
     spiceNote: opt(r.spice_note),
+    readIf: opt(r.read_if),
     publishedAt: r.published_at,
     featured: Boolean(r.featured),
     status: (r.status ?? "draft") as Status,
@@ -49,6 +50,7 @@ export function rowToSettings(r: Row | null): SiteSettings {
   return {
     name: r?.name ?? "Smut Hunters",
     aboutHeading: r?.about_heading ?? "",
+    aboutImage: opt(r?.about_image),
     spiceGuide: (Array.isArray(r?.spice_guide) ? r.spice_guide : []) as SpiceLevelInfo[],
     tagline: r?.tagline ?? "",
     intro: r?.intro ?? "",

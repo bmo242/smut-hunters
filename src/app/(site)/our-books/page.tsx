@@ -8,7 +8,7 @@ import { getOwnBooks } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Our Books",
-  description: "The novels we've written: spicy, emotional and full of the tropes we love most.",
+  description: "Our debut novel is in the making: fantasy, questionable decisions and plenty of spice.",
 };
 
 export default async function OurBooksPage() {
@@ -17,7 +17,7 @@ export default async function OurBooksPage() {
     <>
       <PageHeader
         title="Our Books"
-        intro="The novels we've written: spicy, emotional and full of the tropes we love most."
+        intro="Our very own stories, written with absolutely no intention of toning things down."
       />
       <section className="bg-velvet px-5 py-16">
         <div className="mx-auto max-w-4xl space-y-16">
@@ -30,12 +30,12 @@ export default async function OurBooksPage() {
               <BookCover src={book.coverImage} title={book.title} className="w-52 shrink-0 md:w-60" />
               <div className="flex-1">
                 <h2 className="font-display text-3xl text-cream md:text-4xl">{book.title}</h2>
-                <div className="mt-3 flex flex-wrap gap-2">
+                {book.tropes.length > 0 && <div className="mt-3 flex flex-wrap gap-2">
                   {book.tropes.map((t) => <TropeTag key={t} filter={{ kind: "trope", value: t }}>{t}</TropeTag>)}
-                </div>
-                <p className="mt-4 text-lg italic text-champagne">{book.tagline}</p>
+                </div>}
+                <p className="mt-4 font-display text-sm tracking-[0.25em] uppercase text-rose">{book.tagline}</p>
                 <p className="mt-3 leading-relaxed text-cream/85">{book.description}</p>
-                <div className="mt-4"><SpiceRating value={book.spice} showLabel /></div>
+                {book.spice > 0 && <div className="mt-4"><SpiceRating value={book.spice} showLabel /></div>}
                 <div className="mt-6 flex flex-wrap gap-3">
                   {book.buyLinks.map((l) => (
                     <ButtonLink key={l.url} href={l.url} external>Buy on {l.label}</ButtonLink>

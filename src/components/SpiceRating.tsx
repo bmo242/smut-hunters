@@ -25,7 +25,7 @@ export default function SpiceRating({
           style={{ animationDelay: `${(i * 0.37) % 1.3}s` }}
         />
       ))}
-      {showLabel && <span className="ml-2 text-sm text-champagne/80">({value} / 5 Spice)</span>}
+      {showLabel && <span className="ml-2 text-sm text-champagne/80">Smut rating {value}/5</span>}
     </div>
   );
 }

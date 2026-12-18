@@ -94,12 +94,16 @@ export default function ReviewForm({
             <input name="teaser" defaultValue={review?.teaser} maxLength={160} className={inputCls} />
           </Field>
 
-          <Field label="Summary (no spoilers)">
+          <Field label="Summary (no spoilers, optional)">
             <textarea name="summary" rows={4} defaultValue={review?.summary} className={inputCls} />
           </Field>
 
           <Field label="Our review" hint="Leave a blank line between paragraphs.">
             <textarea name="review" rows={12} defaultValue={review?.review} className={`${inputCls} leading-relaxed`} />
+          </Field>
+
+          <Field label="Read if you love…" hint="e.g. Enemies to lovers, slow burns and emotionally unavailable men.">
+            <input name="read_if" defaultValue={review?.readIf} className={inputCls} />
           </Field>
         </div>
 

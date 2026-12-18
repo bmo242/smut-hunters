@@ -110,6 +110,12 @@ export default function ReviewPanel({
                   </div>
                 </div>
               )}
+              {review.readIf && (
+                <p className="rounded-sm border-l-2 border-rose bg-plum/40 px-4 py-3 text-cream/90">
+                  <span className="font-display text-sm tracking-wide text-rose">Read if you love: </span>
+                  {review.readIf}
+                </p>
+              )}
             </div>
             {review.tropes.length > 0 && (
               <div>

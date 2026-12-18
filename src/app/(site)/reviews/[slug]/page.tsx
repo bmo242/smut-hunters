@@ -52,13 +52,23 @@ export default async function ReviewPage({ params }: PageProps<"/reviews/[slug]"
             <div className="mt-3 space-y-4 leading-relaxed text-cream/90">
               {review.review.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}
             </div>
+            {review.readIf && (
+              <p className="mt-6 rounded-sm border-l-2 border-rose bg-plum/40 px-4 py-3 text-cream/90">
+                <span className="font-display text-sm tracking-wide text-rose">Read if you love: </span>
+                {review.readIf}
+              </p>
+            )}
           </div>
         </div>
 
         <div className="mt-14 grid gap-10 border-t border-champagne/15 pt-10 md:grid-cols-[1fr_260px]">
           <div>
-            <h2 className="font-display text-xl text-cream">Summary</h2>
-            <p className="mt-3 leading-relaxed text-cream/85">{review.summary}</p>
+            {review.summary && (
+              <>
+                <h2 className="font-display text-xl text-cream">Summary</h2>
+                <p className="mt-3 leading-relaxed text-cream/85">{review.summary}</p>
+              </>
+            )}
           </div>
           <div className="space-y-8">
             <div>

@@ -5,7 +5,7 @@ import { saveSettings, type ActionState } from "@/app/admin/actions";
 import type { SiteSettings } from "@/lib/types";
 import SpiceRating from "@/components/SpiceRating";
 import { Card } from "./ui";
-import { Field, FormMessage, SubmitButton, inputCls } from "./fields";
+import { Field, FormMessage, ImageField, SubmitButton, inputCls } from "./fields";
 
 export default function SettingsForm({ settings }: { settings: SiteSettings }) {
   const [state, action] = useActionState<ActionState, FormData>(saveSettings, undefined);
@@ -27,6 +27,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
 
       <Card className="space-y-5">
         <h2 className="font-display text-lg text-cream">About page</h2>
+        <ImageField name="about_image" label="Story photo" initial={settings.aboutImage} aspect="aspect-[4/5]" hint="Shown beside your story on the About page." />
         <Field label="Story heading" hint="e.g. Two readers. One obsession.">
           <input name="about_heading" defaultValue={settings.aboutHeading} className={inputCls} />
         </Field>

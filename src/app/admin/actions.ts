@@ -75,6 +75,7 @@ export async function saveReview(_prev: ActionState, fd: FormData): Promise<Acti
     summary: str(fd, "summary"),
     review: str(fd, "review"),
     spice_note: optStr(fd, "spice_note"),
+    read_if: optStr(fd, "read_if"),
     published_at: str(fd, "published_at") || new Date().toISOString().slice(0, 10),
     featured: fd.get("featured") === "on",
     status: intent === "publish" ? "published" : intent === "draft" ? "draft" : str(fd, "status") || "draft",
@@ -226,6 +227,7 @@ export async function saveSettings(_prev: ActionState, fd: FormData): Promise<Ac
   }));
   const row = {
     about_heading: str(fd, "about_heading"),
+    about_image: optStr(fd, "about_image"),
     spice_guide: spiceGuide,
     name: str(fd, "name") || "Smut Hunters",
     tagline: str(fd, "tagline"),

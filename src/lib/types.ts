@@ -20,6 +20,8 @@ export interface ReviewedBook {
   review: string;
   summary: string;
   spiceNote?: string;
+  /** "Read if you love: …" line */
+  readIf?: string;
   publishedAt: string; // YYYY-MM-DD
   featured: boolean;
   status: Status;
@@ -71,6 +73,7 @@ export interface Author {
 export interface SiteSettings {
   name: string;
   aboutHeading: string;
+  aboutImage?: string;
   spiceGuide: SpiceLevelInfo[];
   tagline: string;
   intro: string;

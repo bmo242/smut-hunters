@@ -111,15 +111,33 @@ export default async function AboutPage() {
           aria-hidden
           className="pointer-events-none absolute -right-24 -bottom-24 hidden w-[340px] -rotate-12 opacity-60 lg:block"
         />
-        <div className="relative mx-auto max-w-3xl">
-          <span className="divider mb-4" aria-hidden />
-          <h2 className="text-center font-display text-3xl text-cream md:text-4xl">
+        <div
+          className={`relative mx-auto grid items-center gap-12 ${settings.aboutImage ? "max-w-6xl lg:grid-cols-[380px_1fr]" : "max-w-3xl"}`}
+        >
+          {settings.aboutImage && (
+            <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
+              <div className="absolute -inset-3 rounded-sm border border-champagne/25" aria-hidden />
+              <Image
+                src={settings.aboutImage}
+                alt="Lindy and Lu, the Smut Hunters"
+                width={810}
+                height={981}
+                sizes="(max-width: 1024px) 384px, 380px"
+                className="relative aspect-[4/5] w-full rounded-sm object-cover shadow-2xl shadow-black/60"
+                priority
+              />
+            </div>
+          )}
+          <div>
+          <span className={`divider mb-4 ${settings.aboutImage ? "lg:ml-0!" : ""}`} aria-hidden />
+          <h2 className={`text-center font-display text-3xl text-cream md:text-4xl ${settings.aboutImage ? "lg:text-left" : ""}`}>
             {settings.aboutHeading || "Our Story"}
           </h2>
           <div className="mt-10 space-y-5 text-lg leading-relaxed text-cream/90 first-letter:float-left first-letter:mr-3 first-letter:font-display first-letter:text-6xl first-letter:leading-[0.85] first-letter:text-rose">
             {story.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
+          </div>
           </div>
         </div>
       </section>

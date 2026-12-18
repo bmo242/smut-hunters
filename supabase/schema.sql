@@ -65,6 +65,7 @@ create table if not exists public.reviews (
   review        text not null default '',
   summary       text not null default '',
   spice_note    text,
+  read_if       text,
   published_at  date not null default current_date,
   featured      boolean not null default false,
   status        text not null default 'draft' check (status in ('draft', 'published')),
@@ -280,3 +281,7 @@ alter table public.site_settings
     {"level": 4, "label": "Spicy", "text": "Frequent, detailed open-door scenes. Keep a fan nearby."},
     {"level": 5, "label": "Scorching", "text": "Explicit and plentiful. Read the content warnings first."}
   ]'::jsonb;
+
+-- "Read if you love" line on reviews, and a photo beside the About story
+alter table public.reviews add column if not exists read_if text;
+alter table public.site_settings add column if not exists about_image text;

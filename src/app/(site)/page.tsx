@@ -78,7 +78,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-xl">
           <h2 className="font-display text-4xl text-cream md:text-5xl">Our Books</h2>
           <p className="mt-4 text-lg text-champagne/90">
-            Explore the novels we&apos;ve written: spicy, emotional and full of the tropes we love most.
+            Our debut novel is in the making. Expect fantasy, questionable decisions and enough spice to make your Kindle blush.
           </p>
           <div className="mt-8">
             <ButtonLink href="/our-books" variant="outline">View Our Books</ButtonLink>
