@@ -12,7 +12,7 @@ with a private admin area where they manage everything themselves.
 
 ## How it works
 
-- Visitors see the public site: Home (latest reviews, then every review with genre/trope/spice filters and search), a page per review, Our Books, and About (which includes the contact form). The old `/reviews` and `/contact` addresses redirect to those sections.
+- Visitors see the public site: Home (latest reviews, then every review with genre/trope/spice filters and search), a page per review (clicking a book on the home page opens its review in place, in a slide-out panel; `?book=<slug>` links straight to an open one), Our Books, and About (which includes the contact form). The old `/reviews` and `/contact` addresses redirect to those sections.
 - The authors log in at `/login` and manage everything at **`/admin`**:
   - **Reviews**: write, edit, draft/publish, feature on the home page, upload covers
   - **Our Books**: their own novels, with covers, blurbs and buy links

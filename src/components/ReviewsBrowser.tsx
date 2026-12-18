@@ -1,9 +1,10 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 import type { ReviewedBook } from "@/lib/types";
 import { ReviewCardGrid } from "./ReviewCard";
+import ReviewPanel from "./ReviewPanel";
 
 // All four filter fields share one height, padding and text style so they line up.
 const fieldBase =
@@ -13,8 +14,8 @@ const selectCls = `${fieldBase} select-chevron cursor-pointer appearance-none pr
 const searchCls = `${fieldBase} pl-10 placeholder:text-champagne/55`;
 
 type Props = { reviews: ReviewedBook[]; genres: string[]; tropes: string[] };
-type Filters = { genre: string; trope: string; spice: string };
-const NONE: Filters = { genre: "", trope: "", spice: "" };
+type Filters = { genre: string; trope: string; spice: string; book: string };
+const NONE: Filters = { genre: "", trope: "", spice: "", book: "" };
 
 /**
  * Reviews grid with filters. Genre, trope and spice live in the URL
@@ -37,6 +38,7 @@ function UrlBrowser(props: Props) {
     genre: params.get("genre") ?? "",
     trope: params.get("trope") ?? "",
     spice: params.get("spice") ?? "",
+    book: params.get("book") ?? "",
   };
 
   function setFilters(patch: Partial<Filters>) {
@@ -60,7 +62,9 @@ function Browser({
   onChange,
 }: Props & { filters: Filters; onChange?: (patch: Partial<Filters>) => void }) {
   const [query, setQuery] = useState("");
-  const { genre, trope, spice } = filters;
+  const { genre, trope, spice, book } = filters;
+  const openBook = useCallback((slug: string) => onChange?.({ book: slug }), [onChange]);
+  const closeBook = useCallback(() => onChange?.({ book: "" }), [onChange]);
 
   // Include a value from the URL even if no published review uses it yet.
   const genreOptions = genre && !genres.includes(genre) ? [...genres, genre].sort() : genres;
@@ -158,7 +162,7 @@ function Browser({
             type="button"
             onClick={() => {
               setQuery("");
-              onChange?.({ genre: "", trope: "", spice: "" });
+              onChange?.({ genre: "", trope: "", spice: "", book: "" });
             }}
             className="ml-auto text-champagne underline underline-offset-4 hover:text-rose"
           >
@@ -168,10 +172,14 @@ function Browser({
       </div>
 
       {results.length > 0 ? (
-        <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3 lg:grid-cols-4">
-          {results.map((r) => (
-            <ReviewCardGrid key={r.slug} review={r} />
-          ))}
+        <div className="grid grid-flow-row-dense grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3 lg:grid-cols-4">
+          {results.map((r) =>
+            r.slug === book ? (
+              <ReviewPanel key={r.slug} review={r} onClose={closeBook} />
+            ) : (
+              <ReviewCardGrid key={r.slug} review={r} onOpen={onChange ? () => openBook(r.slug) : undefined} />
+            ),
+          )}
         </div>
       ) : (
         <p className="py-16 text-center text-champagne/80">No reviews match those filters yet.</p>

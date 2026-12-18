@@ -3,7 +3,7 @@ import HeroVideo from "@/components/HeroVideo";
 import Logo from "@/components/Logo";
 import ButtonLink from "@/components/ButtonLink";
 import SectionHeading from "@/components/SectionHeading";
-import { ReviewCardWide } from "@/components/ReviewCard";
+import LatestReviews from "@/components/LatestReviews";
 import ReviewsBrowser from "@/components/ReviewsBrowser";
 import { getFilterOptions, getLatestReviews, getReviews, getSettings } from "@/lib/data";
 
@@ -58,11 +58,7 @@ export default async function HomePage() {
         />
         <div className="relative mx-auto max-w-7xl">
           <SectionHeading title="Latest Reviews" />
-          <div className="grid gap-12 md:grid-cols-3 md:gap-8">
-            {latest.map((r) => (
-              <ReviewCardWide key={r.slug} review={r} />
-            ))}
-          </div>
+          <LatestReviews reviews={latest} />
         </div>
       </section>
 

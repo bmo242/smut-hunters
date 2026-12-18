@@ -133,3 +133,34 @@ input[type="search"]::-webkit-search-cancel-button {
 :root {
   color-scheme: dark;
 }
+
+/* Review panel: details slide out from behind the cover (down from it on phones) */
+@keyframes panel-slide-x {
+  from { opacity: 0; transform: translateX(-28px); clip-path: inset(0 100% 0 0); }
+  to   { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+}
+@keyframes panel-slide-y {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes panel-pop {
+  from { opacity: 0.4; transform: scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+.panel-slide {
+  animation: panel-slide-y 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (min-width: 640px) {
+  .panel-slide {
+    animation: panel-slide-x 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+.review-panel {
+  animation: panel-pop 0.35s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-slide,
+  .review-panel {
+    animation: none;
+  }
+}
