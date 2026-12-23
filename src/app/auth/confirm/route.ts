@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { serverSupabase } from "@/lib/supabase/server";
 
 /**
- * Landing point for links in Supabase emails (confirm sign-up, reset password, change email).
+ * Landing point for links in Supabase emails (confirm sign-up, reset password, change email, invite).
+ * The invite email links here with token_hash + type=invite + next=/welcome.
  * Signs the user in, then sends them on to `next`.
  */
 export async function GET(request: NextRequest) {

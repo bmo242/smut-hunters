@@ -1,6 +1,7 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { TAGS } from "@/lib/data";
@@ -252,7 +253,50 @@ export async function addAdmin(_prev: ActionState, fd: FormData): Promise<Action
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter a valid email address." };
   const { error } = await supabase.from("admin_emails").insert({ email });
   if (error) return { error: error.message.includes("duplicate") ? "That email is already on the team." : error.message };
-  return { ok: `${email} can now create an account at /signup.` };
+  revalidatePath("/admin/team");
+  if (fd.get("invite") !== "on") return { ok: `${email} can now create an account at /signup.` };
+  const sent = await sendInvite(supabase, email);
+  return sent.error ? { error: `Added to the team, but the invite didn't send: ${sent.error}` } : { ok: sent.ok };
+}
+
+/** Sends (or re-sends) the invite email for someone already on the team. */
+export async function resendInvite(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const result = await sendInvite(supabase, str(fd, "email").toLowerCase());
+  revalidatePath("/admin/team");
+  return result;
+}
+
+/**
+ * The invite itself is sent by the "invite-admin" Supabase Edge Function, which holds the
+ * private service key, so no secret key is needed in this app or in Vercel.
+ */
+async function sendInvite(
+  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
+  email: string,
+): Promise<{ error?: string; ok?: string }> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return { error: "Your session has expired. Sign in again." };
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? "https";
+  const { data, error } = await supabase.functions.invoke("invite-admin", {
+    body: { email, redirectTo: `${proto}://${host}/welcome` },
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  });
+  if (error) {
+    let code = "";
+    try {
+      code = (await (error as { context?: Response }).context?.json())?.error ?? "";
+    } catch {}
+    if (code === "rate_limited") return { error: "Too many emails sent recently. Try again in an hour." };
+    if (code === "not_admin") return { error: "Only team members can send invites." };
+    return { error: "The invite email couldn't be sent. Try again in a minute." };
+  }
+  if (data?.status === "already_joined") return { ok: `${email} already has an account. They can sign in at /login.` };
+  return { ok: `Invite sent to ${email}.` };
 }
 
 export async function removeAdmin(fd: FormData) {

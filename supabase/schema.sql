@@ -285,3 +285,22 @@ alter table public.site_settings
 -- "Read if you love" line on reviews, and a photo beside the About story
 alter table public.reviews add column if not exists read_if text;
 alter table public.site_settings add column if not exists about_image text;
+
+-- Team list with sign-up status, for the admin Team page (admins only).
+create or replace function public.team_status()
+returns table (email text, added_at timestamptz, invited_at timestamptz, joined boolean, last_sign_in_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select a.email, a.added_at, u.invited_at,
+         (u.id is not null and u.email_confirmed_at is not null) as joined,
+         u.last_sign_in_at
+  from public.admin_emails a
+  left join auth.users u on lower(u.email) = a.email
+  where public.is_admin()
+  order by a.added_at;
+$$;
+revoke execute on function public.team_status() from public, anon;
+grant execute on function public.team_status() to authenticated;

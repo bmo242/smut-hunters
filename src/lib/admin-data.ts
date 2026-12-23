@@ -63,9 +63,16 @@ export async function termCounts() {
 
 export async function adminTeam() {
   const supabase = await serverSupabase();
-  const { data, error } = await supabase.from("admin_emails").select("*").order("added_at");
+  // team_status() joins the allowed list with sign-up info (admins only).
+  const { data, error } = await supabase.rpc("team_status");
   if (error) throw new Error(error.message);
-  return (data ?? []) as { email: string; added_at: string }[];
+  return (data ?? []) as {
+    email: string;
+    added_at: string;
+    invited_at: string | null;
+    joined: boolean;
+    last_sign_in_at: string | null;
+  }[];
 }
 
 export async function adminAuthors() {
