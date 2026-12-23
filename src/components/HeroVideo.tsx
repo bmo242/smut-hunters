@@ -55,7 +55,7 @@ export default function HeroVideo() {
       preload="auto"
       onCanPlay={() => setReady(true)}
       onEmptied={() => setReady(false)}
-      className="hero-video absolute inset-x-0 bottom-0 h-auto min-h-[84%] w-full object-cover object-[58%_100%]"
+      className="hero-video absolute inset-x-0 bottom-0 h-auto min-h-full md:min-h-[84%] w-full object-cover object-[50%_100%] md:object-[58%_100%]"
     />
     </div>
   );

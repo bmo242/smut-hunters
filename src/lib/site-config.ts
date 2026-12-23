@@ -18,5 +18,6 @@ export const HERO_VIDEO: {
   wide: { src: "/videos/hero-desktop.mp4", poster: "/videos/hero-desktop-poster.webp" },
   // The 16:9 version had a visible seam from widening, so laptops use the wide clip too (cropped at the sides).
   standard: null,
-  mobile: null,
+  // 480p draft for now (a sharper 1080p version can replace it later)
+  mobile: { src: "/videos/hero-mobile.mp4", poster: "/videos/hero-mobile-poster.webp" },
 };
