@@ -38,6 +38,12 @@ export default function HeroVideo() {
   if (!clip) return null;
 
   return (
+    <div
+      aria-hidden
+      className={`absolute inset-0 overflow-hidden bg-ink transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}
+    >
+    {/* Anchored to the bottom and only trimmed a little at the sides, so laptops keep
+        the candles and the sword; any space above fades into the dark ceiling. */}
     <video
       key={clip.src}
       src={clip.src}
@@ -47,10 +53,10 @@ export default function HeroVideo() {
       loop
       playsInline
       preload="auto"
-      aria-hidden
       onCanPlay={() => setReady(true)}
       onEmptied={() => setReady(false)}
-      className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}
+      className="hero-video absolute inset-x-0 bottom-0 h-auto min-h-[84%] w-full object-cover object-[58%_100%]"
     />
+    </div>
   );
 }

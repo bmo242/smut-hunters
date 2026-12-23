@@ -157,3 +157,8 @@ input[type="search"]::-webkit-search-cancel-button {
     animation: none;
   }
 }
+
+/* Home banner video: fade its top edge into the page so a shorter video blends in */
+.hero-video {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 18%);
+}
