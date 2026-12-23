@@ -48,9 +48,18 @@ export async function adminSettings() {
 
 /** Every trope/genre in use, with how many entries use it. */
 export async function termCounts() {
-  const [reviews, books] = await Promise.all([adminReviews(), adminBooks()]);
+  const supabase = await serverSupabase();
+  const [reviews, books, { data: terms }] = await Promise.all([
+    adminReviews(),
+    adminBooks(),
+    supabase.from("terms").select("kind, name"),
+  ]);
   const genres = new Map<string, number>();
   const tropes = new Map<string, number>();
+  // Terms on the master list show even before any review uses them.
+  for (const t of (terms ?? []) as { kind: string; name: string }[]) {
+    (t.kind === "genre" ? genres : tropes).set(t.name, 0);
+  }
   for (const r of reviews) {
     r.genres.forEach((g) => genres.set(g, (genres.get(g) ?? 0) + 1));
     r.tropes.forEach((t) => tropes.set(t, (tropes.get(t) ?? 0) + 1));

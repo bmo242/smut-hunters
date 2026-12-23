@@ -87,6 +87,8 @@ export async function saveReview(_prev: ActionState, fd: FormData): Promise<Acti
     : supabase.from("reviews").insert(row).select("id").single();
   const { data, error } = await query;
   if (error) return { error: dbError(error.message) };
+  await rememberTerms(supabase, "genre", row.genres);
+  await rememberTerms(supabase, "trope", row.tropes);
 
   updateTag(TAGS.reviews);
   updateTag(TAGS.review(slug));
@@ -146,6 +148,7 @@ export async function saveBook(_prev: ActionState, fd: FormData): Promise<Action
     : supabase.from("own_books").insert(row).select("id").single();
   const { data, error } = await query;
   if (error) return { error: dbError(error.message) };
+  await rememberTerms(supabase, "trope", row.tropes);
 
   updateTag(TAGS.books);
   redirect(`/admin/books/${data.id}?saved=${row.status === "published" ? "published" : "draft"}`);
@@ -161,6 +164,35 @@ export async function deleteBook(fd: FormData) {
 
 /* ----------------------------- tropes & genres ----------------------------- */
 
+type Admin = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
+
+/** Adds any new genres/tropes to the master list (ignores ones already there, in any capitalisation). */
+async function rememberTerms(supabase: Admin, kind: "genre" | "trope", names: string[]) {
+  if (!names.length) return;
+  const { data } = await supabase.from("terms").select("name").eq("kind", kind);
+  const known = new Set((data ?? []).map((r: { name: string }) => r.name.toLowerCase()));
+  const fresh = [...new Set(names.map((n) => n.trim()).filter((n) => n && !known.has(n.toLowerCase())))];
+  if (fresh.length) await supabase.from("terms").insert(fresh.map((name) => ({ kind, name })));
+}
+
+/** "Add a genre / trope" on the Tropes & Genres page. Accepts one or several, comma-separated. */
+export async function addTerms(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const kind = str(fd, "kind");
+  if (kind !== "trope" && kind !== "genre") return { error: "Unknown type." };
+  const names = [...new Set(str(fd, "names").split(",").map((n) => n.trim().replace(/\s+/g, " ")).filter(Boolean))];
+  if (!names.length) return { error: `Type a ${kind} to add.` };
+  const { data } = await supabase.from("terms").select("name").eq("kind", kind);
+  const known = new Set((data ?? []).map((r: { name: string }) => r.name.toLowerCase()));
+  const fresh = names.filter((n) => !known.has(n.toLowerCase()));
+  if (!fresh.length) return { error: names.length === 1 ? "That one's already on the list." : "Those are already on the list." };
+  const { error } = await supabase.from("terms").insert(fresh.map((name) => ({ kind, name })));
+  if (error) return { error: error.message };
+  revalidatePath("/admin/tropes");
+  const skipped = names.length - fresh.length;
+  return { ok: `Added ${fresh.map((n) => `“${n}”`).join(", ")}.${skipped ? ` (${skipped} already on the list.)` : ""}` };
+}
+
 export async function renameTerm(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   const kind = str(fd, "kind");
@@ -173,6 +205,7 @@ export async function renameTerm(_prev: ActionState, fd: FormData): Promise<Acti
   if (error) return { error: error.message };
   updateTag(TAGS.reviews);
   updateTag(TAGS.books);
+  revalidatePath("/admin/tropes");
   return { ok: newName ? `“${oldName}” is now “${newName}” everywhere.` : `“${oldName}” was removed everywhere.` };
 }
 

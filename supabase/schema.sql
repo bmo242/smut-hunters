@@ -139,6 +139,16 @@ create trigger site_settings_touch before update on public.site_settings
 -- Rename / merge a trope or genre everywhere it's used (admins only)
 -- kind: 'trope' or 'genre'. Merging = renaming to a name that already exists.
 -- ---------------------------------------------------------------------
+-- Master list of genres and tropes, so admins can add them before any review uses them.
+create table if not exists public.terms (
+  kind text not null check (kind in ('genre', 'trope')),
+  name text not null check (length(trim(name)) > 0),
+  created_at timestamptz not null default now(),
+  primary key (kind, name)
+);
+create unique index if not exists terms_kind_lower_name on public.terms (kind, lower(name));
+alter table public.terms enable row level security;
+
 create or replace function public.rename_term(kind text, old_name text, new_name text)
 returns void
 language plpgsql
@@ -177,6 +187,12 @@ begin
      where old_name = any (b.tropes);
   else
     raise exception 'kind must be trope or genre';
+  end if;
+
+  delete from public.terms t where t.kind = rename_term.kind and t.name = old_name;
+  if coalesce(trim(new_name), '') <> '' then
+    insert into public.terms (kind, name) values (rename_term.kind, trim(new_name))
+    on conflict do nothing;
   end if;
 end;
 $$;
@@ -304,3 +320,7 @@ as $$
 $$;
 revoke execute on function public.team_status() from public, anon;
 grant execute on function public.team_status() to authenticated;
+
+drop policy if exists "admins manage terms" on public.terms;
+create policy "admins manage terms" on public.terms for all
+  using ((select public.is_admin())) with check ((select public.is_admin()));

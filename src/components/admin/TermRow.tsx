@@ -31,7 +31,8 @@ export default function TermRow({
       {!editing ? (
         <div className="flex items-center justify-between gap-3">
           <span className="text-cream">
-            {name} <span className="text-xs text-champagne/60">· used {count}×</span>
+            {name}{" "}
+            <span className="text-xs text-champagne/60">· {count ? `used ${count}×` : "not used yet"}</span>
           </span>
           <button type="button" onClick={() => setEditing(true)} className="text-sm text-champagne/70 hover:text-rose">
             Rename / merge
@@ -64,7 +65,7 @@ export default function TermRow({
               value="1"
               disabled={pending}
               onClick={(e) => {
-                if (!window.confirm(`Remove “${name}” from all ${count} entries?`)) e.preventDefault();
+                if (!window.confirm(count ? `Remove “${name}” from all ${count} entries?` : `Remove “${name}” from the list?`)) e.preventDefault();
               }}
               className="px-2 text-sm text-champagne/70 hover:text-rose"
             >

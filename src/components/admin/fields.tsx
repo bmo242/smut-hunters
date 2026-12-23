@@ -101,7 +101,25 @@ export function TagInput({
           ))}
         </datalist>
       </div>
-      <span className={`block ${hintCls}`}>{hint ?? "Press Enter or comma after each one. Pick existing ones to keep filters tidy."}</span>
+      {suggestions.some((s) => !tags.includes(s)) && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {suggestions
+            .filter((s) => !tags.includes(s))
+            .map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => add(s)}
+                className="rounded-sm border border-champagne/20 px-2 py-0.5 text-xs text-champagne/80 transition hover:border-rose hover:text-cream"
+              >
+                + {s}
+              </button>
+            ))}
+        </div>
+      )}
+      <span className={`block ${hintCls}`}>
+        {hint ?? "Tap one above to add it, or type a new one and press Enter. New ones are saved to your list."}
+      </span>
     </div>
   );
 }
