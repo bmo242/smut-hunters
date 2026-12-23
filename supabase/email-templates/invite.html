@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>You&rsquo;re invited</title>
+</head>
+<body style="margin:0;padding:0;background-color:#0b0b0f;">
+  <!-- Preview text shown in the inbox list -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#0b0b0f;">You have been invited to help run Smut Hunters.</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0b0b0f;">
+    <tr>
+      <td align="center" style="padding:40px 16px;">
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+          <!-- Logo -->
+          <tr>
+            <td align="center" style="padding:0 0 28px;">
+              <a href="https://www.smuthunters.com" style="text-decoration:none;">
+                <img src="https://www.smuthunters.com/images/email-logo.png" width="240" alt="Smut Hunters" style="display:block;width:240px;max-width:70%;height:auto;border:0;">
+              </a>
+            </td>
+          </tr>
+
+          <!-- Card -->
+          <tr>
+            <td style="background-color:#2a0f24;border:1px solid #5a3a4a;border-radius:4px;padding:44px 40px 40px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="font-family:Georgia,'Times New Roman',serif;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#a83d6b;padding:0 0 14px;">
+                    &#9670;&nbsp;&nbsp;You&rsquo;re invited&nbsp;&nbsp;&#9670;
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:36px;color:#f5ede6;padding:0 0 18px;">
+                    Join the hunt
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:26px;color:#d8bfae;padding:0 0 32px;">
+                    You&rsquo;ve been invited to help run Smut Hunters. Click below to accept and set up your account.
+                  </td>
+                </tr>
+                <!-- Button -->
+                <tr>
+                  <td align="center" style="padding:0 0 32px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td align="center" bgcolor="#a83d6b" style="background-color:#a83d6b;border-radius:3px;">
+                          <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 34px;font-family:Georgia,'Times New Roman',serif;font-size:16px;letter-spacing:1px;color:#f5ede6;text-decoration:none;">
+                            Accept invitation &rarr;
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border-top:1px solid #4a2a3c;padding:24px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:21px;color:#a8909a;" align="center">
+                    Button not working? Copy this link into your browser:<br>
+                    <a href="{{ .ConfirmationURL }}" style="color:#d8bfae;word-break:break-all;">{{ .ConfirmationURL }}</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="padding:18px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:21px;color:#a8909a;">
+                    Not expecting this? You can safely ignore this email.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="padding:28px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:12px;line-height:20px;letter-spacing:1px;color:#7a6670;">
+              <a href="https://www.smuthunters.com" style="color:#a8909a;text-decoration:none;">smuthunters.com</a><br>
+              Book reviews &middot; Spicy reads &middot; Romance obsession &middot; 18+
+            </td>
+          </tr>
+        </table>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
