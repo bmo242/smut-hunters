@@ -16,6 +16,7 @@ export const HERO_VIDEO: {
   mobile: { src: string; poster: string } | null;
 } = {
   wide: { src: "/videos/hero-desktop.mp4", poster: "/videos/hero-desktop-poster.webp" },
-  standard: { src: "/videos/hero-16x9.mp4", poster: "/videos/hero-16x9-poster.webp" },
+  // The 16:9 version had a visible seam from widening, so laptops use the wide clip too (cropped at the sides).
+  standard: null,
   mobile: null,
 };

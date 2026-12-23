@@ -48,13 +48,6 @@ body {
   background-position: center;
 }
 /* Laptop-shaped screens (narrower than 2:1) use the 16:9 banner */
-@media (min-width: 768px) and (max-aspect-ratio: 2/1) {
-  .bg-hero {
-    background-image:
-      url("/videos/hero-16x9-poster.webp"),
-      radial-gradient(ellipse at 30% 60%, #6b1e3f 0%, #2a0f24 45%, #0b0b0f 100%);
-  }
-}
 @media (max-width: 767px) {
   .bg-hero {
     background-image:
